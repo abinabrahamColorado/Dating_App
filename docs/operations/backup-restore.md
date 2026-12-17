@@ -1,9 +1,8 @@
 # Encrypted database backup and isolated restore
 
-DEC-051; Spec P22. These are operator tools for synthetic development and recovery
-drills. They do not implement M5 deletion tombstones or authorize real enrollment.
-Never point web/worker processes at a restored database until deletion replay and
-the release review are implemented and approved.
+DEC-051/057/058; Spec P22. These are operator tools for synthetic development and
+recovery drills. M5 adds independent deletion replay and enforced database
+quarantine. Neither tool authorizes real enrollment or traffic promotion.
 
 ## Requirements and custody
 
@@ -35,12 +34,12 @@ After the variables above are supplied securely, choose a new archive filename:
 
 ```powershell
 Set-Location E:\Buisness\Dating_App
-corepack pnpm db:backup E:\Buisness\Dating_App\.local\recovery-drill.mwbackup
-corepack pnpm db:restore E:\Buisness\Dating_App\.local\recovery-drill.mwbackup
+corepack pnpm db:backup E:\Buisness\Dating_App\.local\privacy\backups\recovery-drill.mwbackup
+corepack pnpm db:restore E:\Buisness\Dating_App\.local\privacy\backups\recovery-drill.mwbackup
 ```
 
 Backup refuses to overwrite an existing path. The PostgreSQL custom archive is
-encrypted in full with AES-256-GCM and an authenticated version header. No plaintext
+encrypted in full with AES-256-GCM and an authenticated v2 header and creation time. No plaintext
 dump is written to disk. The pilot limit is 256 MiB of compressed dump, held in
 memory; larger databases need a reviewed streaming/container format. Protect
 process memory, swap and crash dumps as well as keys. POSIX file mode is 0600;
@@ -50,6 +49,9 @@ Restore authenticates the complete archive before creating a database or running
 SQL. It always generates a new `meetwell_restore_<random UUID>` database using
 `template0`, then restores in one transaction. It has no overwrite, clean, drop or
 promotion option. Tampered archives/wrong keys fail without creating a target.
+Archives older than the configured 30-day maximum or dated in the future are
+refused. Earlier v1 archives require a separately reviewed offline migration;
+the tool does not invent an authenticated creation date for them.
 Other failures can leave an empty generated database: quarantine it for review.
 The source database is never changed. Credentials/dump text are not logged.
 
@@ -65,8 +67,21 @@ and private network access. The tool is not a substitute for network policy.
    decryption sample using separately recovered application keys.
 3. Prove app/learning roles still cannot read safety records; audit grants and
    restore operator privileges. Do not put operator credentials into the app.
-4. Reapply deletion tombstones and retention/legal-hold decisions before serving
-   requests. **This M5 path is not built; production promotion is currently blocked.**
+4. Freeze the source and independently verify the current deletion-journal digest.
+   Set operator-only `RESTORE_DATABASE_URL` to the fresh target and
+   `SAFETY_RESTORE_SOURCE_DATABASE_URL` to the frozen current safety database,
+   independently recovered if necessary. The old archive cannot supply this
+   current denial set. Do not use a restored target as its own safety source.
+   If the current set is unavailable, leave recovery quarantined. Then run
+   `corepack pnpm db:release-restore <verified-digest>`. Follow
+   [the privacy lifecycle runbook](privacy-lifecycle.md). Missing/changed journals,
+   failed cleanup or pending erasures keep the target quarantined. Backups exclude
+   readiness attestation data; the target name/OID must be attested only after replay.
+   DEC-059 also copies only keyed email denials and original expiry timestamps
+   directly between safety schemas and rejects a changing source. Keep source
+   writes frozen through traffic promotion; no hash export goes into logs or the
+   ordinary deletion journal. Run pending migrations on an older restored schema
+   before release. Operator credentials must remain outside web/worker settings.
 5. Reconcile separately backed-up encrypted media and queue/outbox state. Starting
    a worker can repeat previously sent notifications; do not start it during a drill.
 6. Require the founder's release approval after the operational/privacy gates pass.
@@ -74,12 +89,17 @@ and private network access. The tool is not a substitute for network policy.
 `tests/integration/backup-restore.test.ts` performs a real PostgreSQL fresh-database
 restore, checks encrypted synthetic content and the immutable migration ledger,
 checks safety-role access/app-and-learning denial, and tests wrong-key/tamper
-failure before database creation. Fixtures alone are deleted by the test.
+failure before database creation. `tests/integration/lifecycle.test.ts` also backs
+up a member before deletion, erases them, restores the old archive, proves serving
+is denied, replays the independent journal, and verifies the deleted rows are gone
+before readiness passes. Fixtures alone are deleted by the tests.
 
 The database archive includes stored queues and encrypted columns, but not S3
 objects, process secrets, encryption keys, external tombstone archives or cluster
 configuration. Before launch, the founder and operations owner must choose storage,
 off-host copies, schedule, RPO/RTO, alert ownership and restore-drill frequency.
-Spec D14 backup expiry and deletion replay are M5 work; no automatic retention or
-legal-hold policy is introduced here. Losing the separate key makes an archive
+The M5 retention worker expires archives in `BACKUP_DIRECTORY`; independently
+managed copies and media recovery must be inventoried before launch. D14 refers
+to optional demographic research, not backups; the backup maximum comes from
+P22's deletion-orchestration section. Losing the separate key makes an archive
 unrecoverable. The committed ignore rule excludes `*.mwbackup` from Git.
