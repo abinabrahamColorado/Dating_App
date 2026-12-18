@@ -19,21 +19,31 @@ export function requireDevelopmentEnrollment() {
   )
     throw new Error('ENROLLMENT_DISABLED');
 }
+function webPool(connectionString: string, max: number) {
+  return new Pool({
+    connectionString,
+    max,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 10000,
+  });
+}
+// A request holds its session lock while charging the rate budget. The charge
+// must commit even on failure. Reserve independent capacity within the same
+// five identity connections so waiters on a session cannot starve the holder.
+export function webIdentityPools(connectionString: string) {
+  return {
+    sessionIdentity: webPool(connectionString, 3),
+    identity: webPool(connectionString, 2),
+  };
+}
 let cached: AccountStore | undefined;
 export function store(): AccountStore {
   if (!cached) {
     requireDevelopmentEnrollment();
-    const pool = (name: string) =>
-      new Pool({
-        connectionString: required(name),
-        max: 5,
-        connectionTimeoutMillis: 5000,
-        idleTimeoutMillis: 10000,
-      });
     cached = new AccountStore({
-      identity: pool('IDENTITY_DATABASE_URL'),
-      app: pool('APP_DATABASE_URL'),
-      ops: pool('OPS_DATABASE_URL'),
+      ...webIdentityPools(required('IDENTITY_DATABASE_URL')),
+      app: webPool(required('APP_DATABASE_URL'), 5),
+      ops: webPool(required('OPS_DATABASE_URL'), 5),
       identityKey: required('IDENTITY_ENCRYPTION_KEY'),
       appKey: required('APP_ENCRYPTION_KEY'),
       lookupKey: required('LOOKUP_KEY'),

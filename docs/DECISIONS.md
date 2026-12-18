@@ -880,3 +880,21 @@ and checked for change before readiness. It is never put in the ordinary deletio
 journal or learning snapshots. Missing current safety state keeps recovery closed;
 off-host custody remains a hosting/operations decision, not permission to weaken
 recovery. This adds no vendor, biometric collection, M6 work or deployment approval.
+
+## DEC-060 — Session capacity and test isolation
+
+2026-12-17. Spec P17/P22, I-09/I-10/I-11/I-12/I-18/I-19 and REQ-025.
+The #17 trace showed both the feedback and attention reads pending after
+reload. Web requests held session connections while waiting for independently
+committed rate charges from the same pool. Reserve three identity connections
+for session guards and two for ordinary identity work. This keeps the five
+connection limit, the existing roles and the revocation lock. A failed request
+must still consume its rate budget. A failed feedback read ends the loading
+state and leaves the error visible.
+
+Browser files share one server, venue catalogue and review queues. Run them
+with one worker, use the rendered home page for startup readiness and check
+the completed plan and document title before accessibility scans. Preserve
+the live polling, deadlines and zero retries. Restore tests wait for PostgreSQL
+to observe disconnects before dropping only the named fixture databases.
+Production backup, restore and erasure semantics stay unchanged.

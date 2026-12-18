@@ -13,18 +13,17 @@ PR #11 merged at `37bb33f` after all six checks passed at `cdab890`; main CI
 main CI 43881320513 passed. M5 is implemented in
 [PR #22](https://github.com/abinabrahamColorado/Dating_App/pull/22); verification
 evidence is recorded in PROJECT_STATUS.md. It merged on 2026-11-18 at `83e3a23`.
-Main's dependency audit is now blocked by Next.js advisories GHSA-mfr8-8qww-v76h
-and GHSA-vc7v-qv4w-wrv8. Dependency PRs #13–#21 need founder merge approval;
-do not suppress the audit. The DEC-059 erasure correction is a separate PR.
-Research build cards
-remain unauthorized.
+PR #21 cleared the Next.js and semver production advisories. The DEC-059
+erasure correction and checkout update merged in #23 and #14. Verify the
+DEC-060 reliability changes before taking the remaining dependency updates
+one at a time. Keep the unchanged production audit on every update.
+Research build cards remain unauthorized.
 Monitoring vendor selection waits for hosting. Plan self-hosted Uptime Kuma;
 no Sentry or vendor SDK. See [monitoring](operations/monitoring.md).
 The earlier hosted preview remains an independent design reference.
 
-Local setup blocker (2026-11-16): Device Guard blocks the existing PostgreSQL
-executable. The PC's security administrator must review the policy; do not bypass
-it or claim local database checks passed. GitHub runners validate independently.
+Local PostgreSQL, MinIO and Mailpit started successfully on 2026-12-17.
+The November startup failure did not recur. No host policy changes were needed.
 
 DEC-059 recovery prerequisite: the operations owner must preserve the current
 safety denial set independently of old archives before any traffic promotion.

@@ -12,6 +12,9 @@ import {
   DeleteBucketCommand,
 } from '@aws-sdk/client-s3';
 import { connectionFixture } from '../fixtures/connections-db';
+import { waitForDatabaseDisconnect } from '../fixtures/restore-cleanup';
+import { AccountStore } from '../../packages/db/src/accounts';
+import { webIdentityPools } from '../../packages/runtime/src/accounts';
 import { FeedbackStore } from '../../packages/db/src/feedback';
 import { PrivacyStore, LifecycleStore } from '../../packages/db/src/lifecycle';
 import { MetricStore, refreshMetrics } from '../../packages/db/src/metrics';
@@ -44,6 +47,45 @@ beforeEach(async () => {
   await f.admin.query('UPDATE app.explore_venues SET approved=false WHERE approved');
 });
 const yes = { met: 'YES', again: 'YES', chips: ['Easy conversation'] };
+it('I-10 I-19 feedback and attention can charge independent budgets with every web session slot occupied', async () => {
+  const auth = await f.member();
+  const url = new URL(f.url);
+  url.searchParams.set('options', '-c role=meetwell_identity');
+  const pools = webIdentityPools(url.toString());
+  const web = new AccountStore({
+    ...pools,
+    app: f.app,
+    ops: f.ops,
+    identityKey: randomBytes(32).toString('base64'),
+    appKey: randomBytes(32).toString('base64'),
+    lookupKey: randomBytes(32).toString('base64'),
+  });
+  const reader = new FeedbackStore(web);
+  const bucket = `lifecycle:${auth.memberId}`;
+  const held = [];
+  try {
+    // Stand in for queued requests holding all but the active request's slot.
+    const capacity = pools.sessionIdentity.options.max!;
+    expect(capacity + pools.identity.options.max!).toBe(5);
+    for (let i = 1; i < capacity; i++) held.push(await pools.sessionIdentity.connect());
+    const failure = new Error('Synthetic failure after charging the request');
+    await expect(
+      web.withSession(auth, async () => {
+        expect(pools.sessionIdentity.totalCount).toBe(capacity);
+        expect(pools.sessionIdentity.idleCount).toBe(0);
+        expect(await web.rateLimit(bucket, 1, 60)).toBe(true);
+        expect(await reader.list(auth)).toEqual([]);
+        expect(await reader.attentionConsent(auth)).toEqual({ enabled: false });
+        throw failure;
+      }),
+    ).rejects.toBe(failure);
+    // Rolling back the guarded request must not refund the independent charge.
+    expect(await web.rateLimit(bucket, 1, 60)).toBe(false);
+  } finally {
+    for (const client of held) client.release();
+    await Promise.all([pools.sessionIdentity.end(), pools.identity.end()]);
+  }
+});
 it('I-18 media purge removes historical encrypted versions and delete markers from real versioned storage', async () => {
   const endpoint = process.env.MINIO_ENDPOINT ?? 'http://127.0.0.1:9000';
   if (!['localhost', '127.0.0.1'].includes(new URL(endpoint).hostname))
@@ -640,7 +682,8 @@ it('I-18 P22 restoring an older backup cannot serve until the latest independent
   } finally {
     await pool.end();
     expect(restored).toMatch(/^meetwell_restore_[a-f0-9]{32}$/);
-    await f.admin.query(`DROP DATABASE "${restored}" WITH (FORCE)`);
+    await waitForDatabaseDisconnect(f.admin, restored);
+    await f.admin.query(`DROP DATABASE "${restored}"`);
   }
 }, 90000);
 it('I-12 I-20 P26 cohorts are disjoint and fixed, small cells are suppressed, and revoked staff cannot read metrics', async () => {

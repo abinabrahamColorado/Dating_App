@@ -17,10 +17,10 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.11.2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -80,10 +80,10 @@ jobs:
           fetch-depth: 0
       - name: Scan full history for secrets, including scanner regression
         run: bash scripts/scan-secrets.sh
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.11.2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -105,7 +105,7 @@ jobs:
       - run: corepack pnpm build
       - run: corepack pnpm exec playwright install --with-deps chromium
       - run: corepack pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: synthetic-browser-test-results

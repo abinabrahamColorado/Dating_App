@@ -90,6 +90,7 @@ export type Photo = {
 };
 export type StoreOptions = {
   identity: Pool;
+  sessionIdentity?: Pool;
   app: Pool;
   ops: Pool;
   identityKey: string;
@@ -99,6 +100,7 @@ export type StoreOptions = {
 /** Boundary-specific pools are distinct LOGIN identities in runtime; no administrator fallback. */
 export class AccountStore {
   private readonly sessionScope = new AsyncLocalStorage<{ auth: Authority; client: PoolClient }>();
+  private readonly sessionIdentity: Pool;
   readonly identity: Pool;
   readonly app: Pool;
   readonly ops: Pool;
@@ -107,6 +109,7 @@ export class AccountStore {
   private lookupKey: string;
   constructor(options: StoreOptions) {
     this.identity = options.identity;
+    this.sessionIdentity = options.sessionIdentity ?? options.identity;
     this.app = options.app;
     this.ops = options.ops;
     this.identityCipher = new Envelope(options.identityKey);
@@ -135,7 +138,7 @@ export class AccountStore {
       if (current.auth.sessionId !== auth.sessionId) throw new StoreError('UNAUTHORIZED');
       return run();
     }
-    return transaction(this.identity, async (client) => {
+    return transaction(this.sessionIdentity, async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 19))', [auth.memberId]);
       const session = await client.query<{ authenticated_at: Date }>(
         `SELECT authenticated_at FROM identity.sessions WHERE id=$1 AND member_id=$2
