@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
+  // Files share one Next server, venue catalogue, moderation queue and test DB.
+  // fullyParallel alone still runs different files concurrently.
+  workers: 1,
   retries: 0,
   use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
@@ -18,7 +21,8 @@ export default defineConfig({
       SAFETY_DATABASE_URL: process.env.TEST_SAFETY_DATABASE_URL ?? '',
       MEDIA_BUCKET: 'meetwell-private-test',
     },
-    url: 'http://localhost:3100/api/v1/health',
+    // Wait for a rendered page. The liveness route is tested separately.
+    url: 'http://localhost:3100/',
     reuseExistingServer: false,
     timeout: 60000,
   },
