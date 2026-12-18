@@ -206,7 +206,7 @@ export default function Page() {
         </p>
         <Notice error={error} />
         {cards === null ? (
-          <p role="status">Loading your meetings…</p>
+          !error && <p role="status">Loading your meetings…</p>
         ) : (
           <>
             {!visible?.length && <p>No new questions. There is nothing you need to do.</p>}
