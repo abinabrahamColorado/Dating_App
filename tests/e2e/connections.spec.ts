@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { Pool } from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -31,7 +31,19 @@ const accounts = new AccountStore({
   venues = new VenueStore(accounts),
   members: string[] = [],
   venueIds: string[] = [];
-test.describe.configure({ mode: 'serial' });
+// Let Playwright finish each actor's teardown even when the test body fails.
+async function actorPage({ browser }: { browser: Browser }, use: (page: Page) => Promise<void>) {
+  const context = await browser.newContext();
+  try {
+    await use(await context.newPage());
+  } finally {
+    await context.close();
+  }
+}
+const test = base.extend<{ other: Page; operator: Page }>({
+  other: actorPage,
+  operator: actorPage,
+});
 test.afterAll(async () => {
   await admin.query("UPDATE app.members SET state='PAUSED' WHERE id=ANY($1::uuid[])", [members]);
   await admin.query('UPDATE app.explore_venues SET approved=false WHERE id=ANY($1::uuid[])', [
@@ -119,6 +131,8 @@ async function mutual(a: Authority, b: Authority, staff: Authority) {
   return id;
 }
 async function axe(page: Page) {
+  // Next can commit the route body before it swaps in the new document head.
+  await expect(page).toHaveTitle('Meetwell — room for a real connection');
   expect(
     (
       await new AxeBuilder({ page })
@@ -156,19 +170,14 @@ function tomorrow() {
   const p = zonedParts(new Date(), 'America/New_York');
   return `${new Date(Date.UTC(p.year, p.month - 1, p.day + 1)).toISOString().slice(0, 10)}T11:00`;
 }
-test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirmed accessible plan without chat; calendar, private share and manual messages work', async ({
-  page,
-  browser,
-}, testInfo) => {
-  const otherContext = await browser.newContext(),
-    operatorContext = await browser.newContext();
-  const other = await otherContext.newPage(),
-    operator = await operatorContext.newPage();
-  try {
-    const a = await seed(page),
-      b = await seed(other),
-      staff = await seed(operator, true),
-      name = `Synthetic M4 public room ${randomUUID().slice(0, 8)}`;
+test.describe('Connections and plans', () => {
+  test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirmed accessible plan without chat; calendar, private share and manual messages work', async ({
+    page,
+    other,
+    operator,
+  }, testInfo) => {
+    const [a, b, staff] = await Promise.all([seed(page), seed(other), seed(operator, true)]);
+    const name = `Synthetic M4 public room ${randomUUID().slice(0, 8)}`;
     await operator.goto('/ops/venues');
     await operator.getByRole('button', { name: 'Add a public meeting place', exact: true }).click();
     await operator.getByLabel('Venue name', { exact: true }).fill(name);
@@ -224,8 +233,8 @@ test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirm
       .rows[0].id as string;
     venueIds.push(venue);
     const id = await mutual(a, b, staff);
-    await page.goto(`/connections/${id}`);
-    await other.goto(`/connections/${id}`);
+    const chat = `/connections/${id}`;
+    await Promise.all([page.goto(chat), other.goto(chat)]);
     await expect(page.getByRole('heading', { name: 'Conversation', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Something felt off', exact: true })).toBeVisible();
     await page
@@ -237,17 +246,31 @@ test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirm
       page.getByRole('button', { name: 'Confirm this venue and time', exact: true }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Confirm this venue and time', exact: true }).click();
+    const confirmed = page.getByRole('button', {
+      name: 'Your confirmation is recorded',
+      exact: true,
+    });
+    await expect(confirmed).toBeVisible();
+    await expect(confirmed).toBeDisabled();
     await other.reload();
     await other.getByRole('button', { name: 'Confirm this venue and time', exact: true }).click();
+    await expect(other.getByText('You both confirmed this plan.', { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByText('You both confirmed this plan.', { exact: true })).toBeVisible();
     expect(
       (await admin.query('SELECT 1 FROM app.messages WHERE connection_id=$1', [id])).rowCount,
     ).toBe(0);
-    await page.getByRole('link', { name: 'Open plan page', exact: true }).click();
+    const openPlan = page.getByRole('link', { name: 'Open plan page', exact: true });
+    const planUrl = await openPlan.getAttribute('href');
+    expect(planUrl).toMatch(new RegExp(`^${chat}/plans/[a-f0-9-]{36}$`));
+    await openPlan.click();
+    await expect(page).toHaveURL(planUrl!);
     await expect(
       page.getByRole('heading', { name: 'Your meeting plan', exact: true }),
     ).toBeVisible();
+    // The heading alone is present in the loading shell.
+    await expect(page.getByText('You both confirmed this plan.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add to calendar', exact: true })).toBeEnabled();
     await axe(page);
     await page.screenshot({ path: testInfo.outputPath('confirmed-plan.png'), fullPage: true });
     const download = page.waitForEvent('download');
@@ -270,6 +293,7 @@ test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirm
       other.getByRole('list', { name: 'Messages' }).getByText("I'm here", { exact: true }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Back to chat and planning', exact: true }).click();
+    await expect(page).toHaveURL(chat);
     await expect(page.getByRole('heading', { name: 'Conversation', exact: true })).toBeVisible();
     await other
       .getByLabel('Your message', { exact: true })
@@ -291,20 +315,12 @@ test('I-09 I-11 I-20 reviewed public venue and mutual connection reach a confirm
       timeout: pilot.CHAT_POLL_MILLISECONDS * 2,
     });
     await expect(page.getByRole('link', { name: 'Something felt off', exact: true })).toBeVisible();
-  } finally {
-    await otherContext.close();
-    await operatorContext.close();
-  }
-});
-test('I-04 I-09 I-11 venue kill switch invalidates an unconfirmed plan, block denies chat and reports/help remain available over HTTP', async ({
-  page,
-  browser,
-}) => {
-  const otherContext = await browser.newContext(),
-    operatorContext = await browser.newContext();
-  const other = await otherContext.newPage(),
-    operator = await operatorContext.newPage();
-  try {
+  });
+  test('I-04 I-09 I-11 venue kill switch invalidates an unconfirmed plan, block denies chat and reports/help remain available over HTTP', async ({
+    page,
+    other,
+    operator,
+  }) => {
     const a = await seed(page),
       b = await seed(other),
       staff = await seed(operator, true),
@@ -354,8 +370,5 @@ test('I-04 I-09 I-11 venue kill switch invalidates an unconfirmed plan, block de
     expect(report.status()).toBe(200);
     await page.goto('/safety/help');
     await axe(page);
-  } finally {
-    await otherContext.close();
-    await operatorContext.close();
-  }
+  });
 });

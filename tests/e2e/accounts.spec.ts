@@ -79,22 +79,25 @@ async function populate(page: Page) {
     (await post(page, 'preferences', { version: 0, data: syntheticPreferences })).status(),
   ).toBe(200);
 }
-test('REQ-025 axe checks every public page, keyboard access and mobile layout', async ({
-  page,
-}) => {
-  for (const path of [
-    '/',
-    '/how-it-works',
-    '/safety',
-    '/privacy',
-    '/terms',
-    '/apply',
-    '/signin',
-    '/verify',
-  ]) {
-    await page.goto(path);
+for (const path of [
+  '/',
+  '/how-it-works',
+  '/safety',
+  '/privacy',
+  '/terms',
+  '/apply',
+  '/signin',
+  '/verify',
+]) {
+  test(`REQ-025 axe checks public page ${path}`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(/\S/);
+    await expect(page.getByRole('main')).toBeVisible();
     await axe(page);
-  }
+  });
+}
+test('REQ-025 keyboard access and mobile layout', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();

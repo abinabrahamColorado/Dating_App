@@ -2,28 +2,28 @@
 
 Date: 2026-10-16. Status: M0 review proposals unless explicitly a founder-supplied fact. Source authority: AGENTS.md, architecture v0.2, then the uploaded milestone prompts and founder launch facts. No product behavior beyond infrastructure is implemented in M0.
 
-| ID      | Question / ambiguity                                                                                                    | Choice and reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Source / follow-up                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| DEC-001 | Earlier preview uses Vinext/D1; repository requires a different stack.                                                  | Start the production repository foundation with Next.js App Router, PostgreSQL16/PostGIS, TypeScript, pnpm and pg-boss. Keep the preview outside this repository as design reference only. It is not production evidence.                                                                                                                                                                                                                                                                 | AGENTS §3; Spec P22/P23; founder supplied exact M0 sequence         |
-| DEC-002 | M0 asks for area centroids while I-17 prohibits raw location.                                                           | Store static public area/venue reference geography only; never member device coordinates or inferred origins. Eight broad provisional Manhattan areas are chosen in config. Public reference data must not be mistaken for a member fix. User-selected area and plan context are still sensitive and excluded from learning/logs/queues.                                                                                                                                                  | Spec P9/P18/P22; M0 launch facts; founder review of area list       |
-| DEC-003 | Ages18–30: what happens on the31st birthday?                                                                            | No new introductions outside the configured cohort; existing consensual connections can close/report/access own records. No automatic harmful disclosure or erasure. Admission and age refresh use New York local date. Final continuing-chat policy is an M1 founder question.                                                                                                                                                                                                           | Spec P4/P5; founder age range; no invented date of birth            |
-| DEC-004 | Go activation says free capacity but existing matches already hold slots.                                               | Existing-match Go reuses the held connection slot. New-person Go requires new bilateral slots. Last-slot acceptance never self-cancels.                                                                                                                                                                                                                                                                                                                                                   | Spec P5/P6 overrides an overly broad reading of M6; I-06            |
-| DEC-005 | M7 says no personal data in logs/backups; P22 describes encrypted sensitive backups and a possible7-day raw-IP maximum. | Collect no ordinary raw access/IP logs in MVP. Logs/queues/exports use allowlists with no narrative, personal location or message content. Backups may contain authorized encrypted product data, never plaintext sensitive fields; restore must replay tombstones before service. A blanket claim that encrypted backups contain no personal data would be false.                                                                                                                        | Spec P21/P22; I-12/I-17/I-18; counsel validates production policies |
-| DEC-006 | P22 discusses learned models and sensitive audit demographics beyond the milestone scope.                               | No models, embeddings, training jobs, demographic collection or model registry in M0–M7. Record time-valid allowlisted outcomes only. Dormant retention maxima in config do not enable collection.                                                                                                                                                                                                                                                                                        | Spec P14/P24/P29; founder milestone instructions                    |
-| DEC-007 | Permanent pair exclusion versus deletion and anti-evasion.                                                              | Account IDs are never reused. Retain only the necessary restricted pair-denial key while either identity remains; remove personal payload and joins on schedule. Once both identities and all restore risk are gone, the old pair cannot be recreated because its IDs cannot return. New-account evasion remains a reviewed safety risk, not an excuse for biometrics/contact ingestion or indefinite unrestricted records. Tombstones survive until covered copies are verified expired. | Spec P5/P10/P20/P22; I-05/I-18; retention/legal review before M5    |
-| DEC-008 | Paused messaging is optional in the spec; other prompts can imply total suspension.                                     | Pause blocks new discovery and Go. M1 offers an explicit retain-existing-chat choice and retained-plan reminder preference. Cancellation, exit, block/report and appeal remain available.                                                                                                                                                                                                                                                                                                 | Spec P5; I-13                                                       |
-| DEC-009 | Under21 members and alcohol-first venues.                                                                               | The founder's requested product rule excludes alcohol-primary venues for any pair with a member under21; every proposed venue must have a non-drinking option. This is a conservative product requirement, not a legal compliance assertion.                                                                                                                                                                                                                                              | Founder instruction; Spec P18; M4                                   |
-| DEC-010 | Numeric defaults missing from the spec: exact morning, small-cell suppression, audit review interval.                   | Proposed local feedback hour10, minimum aggregate cell10, audit retention review every90days. Centralize and mark as M0 hypotheses. Do not turn review into an indefinite retention permission. Schedule/rate/idempotency windows not needed by M0 remain explicitly unresolved until their implementing milestone.                                                                                                                                                                       | Spec P17/P22/P26; founder review                                    |
-| DEC-011 | Hard exclusion when a candidate's attribute is unknown.                                                                 | Unknown cannot satisfy a required known boundary. Members may explicitly choose a different setting; the allocator cannot impute or relax it. Strong/flexible unknowns are omitted from both heuristic numerator and denominator.                                                                                                                                                                                                                                                         | Spec P11/P12; M3                                                    |
-| DEC-012 | Response extensions versus expiry and closed-pair permanence.                                                           | Only an explicit bounded policy may extend a still-live offer before expiry, with held capacity and updated version. Expired pairs remain closed; no unilateral resurrection or timer-refresh reward. Exact accommodation policy needs founder review in M3.                                                                                                                                                                                                                              | Spec P6; I-05/I-08/I-09                                             |
-| DEC-013 | Append-only audit versus personal-data deletion.                                                                        | Use minimal opaque subject handles, action/purpose and request IDs; no narrative payload. Runtime cannot update/delete events. A separately audited retention/deletion principal can purge expired partitions and identity links subject to justified holds.                                                                                                                                                                                                                              | Spec P20/P22; I-18/I-20                                             |
-| DEC-014 | Requirement to test every invariant versus M0 prohibition on product features.                                          | Map all invariants now and implement their tests in the assigned milestones. M0's safety-role probe demonstrates only the access foundation; no fake passing product invariant test or empty feature stub is added.                                                                                                                                                                                                                                                                       | M0 explicit scope; AGENTS §4/§7                                     |
-| DEC-015 | Safety screens in M2 require chat/plans not built until M4.                                                             | M2 establishes reusable safety controls and context authorization; integrate each later surface with its reachability/race tests as that milestone adds it. A public pilot cannot launch between incomplete milestones.                                                                                                                                                                                                                                                                   | Spec P17/P20/P23; milestone dependency                              |
-| DEC-016 | M0 environment lacks Docker and maps only UID0, so PostgreSQL cannot run as its required non-root service user.         | Supply a real Ubuntu native installer and Compose setup. Run database gates on real PostgreSQL16/PostGIS in GitHub CI. No SQLite/in-memory substitute and no fabricated local pass. CI failures remain blocking for merge.                                                                                                                                                                                                                                                                | AGENTS §3; environment evidence; M0 validation report               |
-| DEC-017 | Latest stable Next/Vitest patches were younger than the24h dependency-age guard.                                        | Pin the preceding mature stable patch (Next16.4.1, Vitest5.0.4) and exact direct versions; lock transitive resolution. Upgrade deliberately after review. No stack change.                                                                                                                                                                                                                                                                                                                | Registry metadata checked2026-10-16; dependency hygiene             |
-| DEC-018 | MinIO's latest release no longer has the old downloadable Linux binary endpoint.                                        | Build official release RELEASE.2025-10-15T17-29-55Z from pinned commit9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a in Compose/native setup. Mailpit v1.31.6 archive is checksum-verified.                                                                                                                                                                                                                                                                                                     | Official upstream release metadata; exact pins in scripts; dev only |
-| DEC-019 | Product name and eight areas were not included in an exact filled-in M0 file.                                           | Use Meetwell as an explicitly provisional working name. Choose Lower East Side, East Village, Greenwich Village, Chelsea, Midtown, Upper West Side, Upper East Side and Harlem. Coordinates are approximate reference inputs, not validated routing data.                                                                                                                                                                                                                                 | Founder-supplied Claude plan; M0 permits chosen centroids           |
-| DEC-020 | Safety schema readability vs operational staff and serving enforcement.                                                 | Only the case-authorized safety role reads narrative/evidence. Operator/admin roles receive no implicit safety membership. Serving uses a synchronized minimal deny projection; migration/break-glass capabilities are isolated from runtime and audited operationally.                                                                                                                                                                                                                   | Spec P20/P22; I-12/I-19/I-20                                        |
+| ID      | Question / ambiguity                                                                                                    | Choice and reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Source / follow-up                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| DEC-001 | Earlier preview uses Vinext/D1; repository requires a different stack.                                                  | Start the production repository foundation with Next.js App Router, PostgreSQL16/PostGIS, TypeScript, pnpm and pg-boss. Keep the preview outside this repository as design reference only. It is not production evidence.                                                                                                                                                                                                                                                                                                                                        | AGENTS §3; Spec P22/P23; founder supplied exact M0 sequence         |
+| DEC-002 | M0 asks for area centroids while I-17 prohibits raw location.                                                           | Store static public area/venue reference geography only; never member device coordinates or inferred origins. Eight broad provisional Manhattan areas are chosen in config. Public reference data must not be mistaken for a member fix. User-selected area and plan context are still sensitive and excluded from learning/logs/queues.                                                                                                                                                                                                                         | Spec P9/P18/P22; M0 launch facts; founder review of area list       |
+| DEC-003 | Ages18–30: what happens on the31st birthday?                                                                            | No new introductions outside the configured cohort; existing consensual connections can close/report/access own records. No automatic harmful disclosure or erasure. Admission and age refresh use New York local date. Final continuing-chat policy is an M1 founder question.                                                                                                                                                                                                                                                                                  | Spec P4/P5; founder age range; no invented date of birth            |
+| DEC-004 | Go activation says free capacity but existing matches already hold slots.                                               | Existing-match Go reuses the held connection slot. New-person Go requires new bilateral slots. Last-slot acceptance never self-cancels.                                                                                                                                                                                                                                                                                                                                                                                                                          | Spec P5/P6 overrides an overly broad reading of M6; I-06            |
+| DEC-005 | M7 says no personal data in logs/backups; P22 describes encrypted sensitive backups and a possible7-day raw-IP maximum. | Collect no ordinary raw access/IP logs in MVP. Logs/queues/exports use allowlists with no narrative, personal location or message content. Backups may contain authorized encrypted product data, never plaintext sensitive fields; restore must replay tombstones before service. A blanket claim that encrypted backups contain no personal data would be false.                                                                                                                                                                                               | Spec P21/P22; I-12/I-17/I-18; counsel validates production policies |
+| DEC-006 | P22 discusses learned models and sensitive audit demographics beyond the milestone scope.                               | No models, embeddings, training jobs, demographic collection or model registry in M0–M7. Record time-valid allowlisted outcomes only. Dormant retention maxima in config do not enable collection.                                                                                                                                                                                                                                                                                                                                                               | Spec P14/P24/P29; founder milestone instructions                    |
+| DEC-007 | Permanent pair exclusion versus deletion and anti-evasion.                                                              | Account IDs are never reused. Retain the necessary restricted pair-denial key while either identity remains; remove personal payload and joins on schedule. The founder's 2026-11-18 update authorizes only the existing keyed email lookup plus expiry in safety for 24 calendar months after an enforced deletion request; no email denial is created for an unenforced member. Same-email signup receives the normal generic response. No biometrics, contact ingestion or indefinite retention. Tombstones survive until covered copies expire. See DEC-059. | Spec P5/P10/P20/P22; I-05/I-12/I-18; founder approval 2026-11-18    |
+| DEC-008 | Paused messaging is optional in the spec; other prompts can imply total suspension.                                     | Pause blocks new discovery and Go. M1 offers an explicit retain-existing-chat choice and retained-plan reminder preference. Cancellation, exit, block/report and appeal remain available.                                                                                                                                                                                                                                                                                                                                                                        | Spec P5; I-13                                                       |
+| DEC-009 | Under21 members and alcohol-first venues.                                                                               | The founder's requested product rule excludes alcohol-primary venues for any pair with a member under21; every proposed venue must have a non-drinking option. This is a conservative product requirement, not a legal compliance assertion.                                                                                                                                                                                                                                                                                                                     | Founder instruction; Spec P18; M4                                   |
+| DEC-010 | Numeric defaults missing from the spec: exact morning, small-cell suppression, audit review interval.                   | Proposed local feedback hour10, minimum aggregate cell10, audit retention review every90days. Centralize and mark as M0 hypotheses. Do not turn review into an indefinite retention permission. Schedule/rate/idempotency windows not needed by M0 remain explicitly unresolved until their implementing milestone.                                                                                                                                                                                                                                              | Spec P17/P22/P26; founder review                                    |
+| DEC-011 | Hard exclusion when a candidate's attribute is unknown.                                                                 | Unknown cannot satisfy a required known boundary. Members may explicitly choose a different setting; the allocator cannot impute or relax it. Strong/flexible unknowns are omitted from both heuristic numerator and denominator.                                                                                                                                                                                                                                                                                                                                | Spec P11/P12; M3                                                    |
+| DEC-012 | Response extensions versus expiry and closed-pair permanence.                                                           | Only an explicit bounded policy may extend a still-live offer before expiry, with held capacity and updated version. Expired pairs remain closed; no unilateral resurrection or timer-refresh reward. Exact accommodation policy needs founder review in M3.                                                                                                                                                                                                                                                                                                     | Spec P6; I-05/I-08/I-09                                             |
+| DEC-013 | Append-only audit versus personal-data deletion.                                                                        | Use minimal opaque subject handles, action/purpose and request IDs; no narrative payload. Runtime cannot update/delete events. A separately audited retention/deletion principal can purge expired partitions and identity links subject to justified holds.                                                                                                                                                                                                                                                                                                     | Spec P20/P22; I-18/I-20                                             |
+| DEC-014 | Requirement to test every invariant versus M0 prohibition on product features.                                          | Map all invariants now and implement their tests in the assigned milestones. M0's safety-role probe demonstrates only the access foundation; no fake passing product invariant test or empty feature stub is added.                                                                                                                                                                                                                                                                                                                                              | M0 explicit scope; AGENTS §4/§7                                     |
+| DEC-015 | Safety screens in M2 require chat/plans not built until M4.                                                             | M2 establishes reusable safety controls and context authorization; integrate each later surface with its reachability/race tests as that milestone adds it. A public pilot cannot launch between incomplete milestones.                                                                                                                                                                                                                                                                                                                                          | Spec P17/P20/P23; milestone dependency                              |
+| DEC-016 | M0 environment lacks Docker and maps only UID0, so PostgreSQL cannot run as its required non-root service user.         | Supply a real Ubuntu native installer and Compose setup. Run database gates on real PostgreSQL16/PostGIS in GitHub CI. No SQLite/in-memory substitute and no fabricated local pass. CI failures remain blocking for merge.                                                                                                                                                                                                                                                                                                                                       | AGENTS §3; environment evidence; M0 validation report               |
+| DEC-017 | Latest stable Next/Vitest patches were younger than the24h dependency-age guard.                                        | Pin the preceding mature stable patch (Next16.4.1, Vitest5.0.4) and exact direct versions; lock transitive resolution. Upgrade deliberately after review. No stack change.                                                                                                                                                                                                                                                                                                                                                                                       | Registry metadata checked2026-10-16; dependency hygiene             |
+| DEC-018 | MinIO's latest release no longer has the old downloadable Linux binary endpoint.                                        | Build official release RELEASE.2025-10-15T17-29-55Z from pinned commit9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a in Compose/native setup. Mailpit v1.31.6 archive is checksum-verified.                                                                                                                                                                                                                                                                                                                                                                            | Official upstream release metadata; exact pins in scripts; dev only |
+| DEC-019 | Product name and eight areas were not included in an exact filled-in M0 file.                                           | Use Meetwell as an explicitly provisional working name. Choose Lower East Side, East Village, Greenwich Village, Chelsea, Midtown, Upper West Side, Upper East Side and Harlem. Coordinates are approximate reference inputs, not validated routing data.                                                                                                                                                                                                                                                                                                        | Founder-supplied Claude plan; M0 permits chosen centroids           |
+| DEC-020 | Safety schema readability vs operational staff and serving enforcement.                                                 | Only the case-authorized safety role reads narrative/evidence. Operator/admin roles receive no implicit safety membership. Serving uses a synchronized minimal deny projection; migration/break-glass capabilities are isolated from runtime and audited operationally.                                                                                                                                                                                                                                                                                          | Spec P20/P22; I-12/I-19/I-20                                        |
 
 ## Toolchain compatibility (DEC-021)
 
@@ -728,3 +728,173 @@ the gate is released. Keep the denial assertion and check another read after blo
 completion. Remove the temporary trigger/function in cleanup. No runtime policy,
 CI step or security assertion is weakened. Fresh CI must prove the revised fixture;
 a passing rerun of the old fixture alone would not resolve the ordering gap.
+
+## DEC-055 — Private, optional meeting feedback and outcomes
+
+2026-11-16. Spec P13/P17, I-10/I-11/I-12. M5 asks once at 10:00 in the
+confirmed venue's civil timezone on the morning after the planned start. A future
+plan invalidated before that start loses its prompt; closing a connection after
+the start preserves the member's own optional meeting record. No email nag or
+automatic mutual-Yes disclosure is added. Explicitly reviewing prior meetings is
+a member choice, not a repeated prompt. Invitations use the existing chat send
+and delivery guards; answers and chips never enter a message. A voluntary
+off-platform second-meeting report counts only when both members report it.
+
+Matching answers, integrity review and safety reports stay separate. Feedback
+contains no free text. The optional chip step offers at most two P17 choices.
+Success exit and each 30/90-day consent commit atomically with the account change;
+missing or withdrawn follow-ups remain unknown. Follow-ups are available in-app
+once due; no new external transport or re-engagement campaign is introduced.
+
+## DEC-056 — Fixed cohorts, honest completeness and reviewed gates
+
+2026-11-16. Spec P23/P26. Operators freeze disjoint cohorts of active,
+discovery-seeking, unrestricted members before observation. Configuration and the
+denominator are frozen with the cohort. Erasure removes member linkage and
+recomputes snapshots without shrinking that denominator. The primary observed
+rate counts distinct members with both-reported attendance and both private Yes
+answers for a meeting in the 28-day window. Attendance disagreement is
+contradictory; different preferences are not a contradiction. Off-platform second
+meetings are a lower-bound self-report, not verified attendance.
+
+Publish numerator, denominator, observation window and completeness. System
+observations and single-person measurements explicitly identify what "one"
+means. Suppress an entire metric group if its denominator or any nonzero
+component/complement is smaller than the configured cell minimum. Operators
+cannot retrieve raw answers through the metrics API. Privacy-sensitive operations
+counts receive the same suppression; exact case work remains in the audited
+safety console. These controls do not establish differential privacy.
+
+Attention measurement is separately opt-in, counts active seconds only, and never
+reads event contents. It excludes hidden, unfocused and idle browser time. The
+display is median/p90 minutes per member meeting-participation, with measured
+members, eligible members, total minutes and participation denominator. It is
+incomplete voluntary client measurement, not surveillance or a causal estimate.
+Expired raw-time windows and consent beginning after cohort enrollment produce
+unknown attention, never zero cost. The primary outcome includes response
+sensitivity bounds: unresolved members may contribute zero or one positive;
+these are bounds, not an imputed estimate.
+
+Numerical gates use configured thresholds and mature observation windows.
+Consent/privacy, operations and experience also need an administrator's encrypted,
+audited evidence review; it expires after the configured 30 days. Missing/expired
+evidence fails closed. No review changes live enrollment or Go flags. Go's
+incremental-value gate remains unevaluated and failing until separately authorized
+work supplies evidence. No learned matching card or M6 feature is included.
+
+## DEC-057 — Erasure barriers, independent journal and restore quarantine
+
+2026-11-16. Spec P22, I-18/I-19. Requesting deletion disables the account,
+revokes sessions and creates the job in the policy transaction. A private
+HttpOnly receipt capability lasts through the configured erasure and backup
+window. The receipt reports dates/status only; its standard safety-retention
+notice never confirms whether the member is involved in a case.
+
+All runtime transactions take a shared privacy barrier; erasure, exports and
+metric refresh take an exclusive barrier. Nested transactions reuse the outer
+lease to avoid reacquiring behind a queued writer. Erasure first durably records
+an encrypted independent tombstone, then purges private media versions and all
+registered/on-disk learning exports before committing primary-store deletion.
+Failed external cleanup keeps the job pending; account access stays disabled.
+Encrypted batch summaries are scrubbed and affected feasible-set payloads removed.
+Exports are invalidated across the pilot. Erasure removes the deleted member's
+command receipts and moderation caches; other members' minimal opaque result-ID
+receipts remain within their TTL so retries cannot duplicate unrelated messages.
+Receipt payloads contain no partner profile, feedback or chat content.
+
+Necessary opaque pair-denial keys follow DEC-007: retain while either identity
+exists, then until supported backup risk has expired. Account identifiers cannot
+be reused. Safety evidence stays isolated under D9, not copied into the learning
+or serving boundary. No CDN/search/model/vendor-data adapter exists; private
+media is no-store and a configured CDN without a purge implementation fails.
+
+Backup format v2 authenticates its creation time and refuses restores older than
+the configured 30-day expiry. It excludes database readiness attestation data.
+A restored database therefore refuses member API work and worker startup. The
+operator must freeze the source, independently verify the current journal digest,
+replay every tombstone into a fresh restore, and verify the digest again before
+attesting that specific database name/OID. A backup cannot attest itself. Static
+public help/liveness is not member-data serving. Traffic promotion still requires
+founder approval. This is a bounded single-database pilot workflow, not a claim of
+distributed failover or independently managed off-host disaster recovery.
+
+## DEC-058 — Retention authority and human review
+
+2026-11-16. Spec P22 D4–D15, I-12/I-18/I-20. The worker gets narrow maintenance
+functions, never direct safety-table reads or arbitrary deletion grants. Runtime
+histories remain append-only. The migration owner can delete inside reviewed
+retention functions; a user-set session flag cannot bypass the history trigger.
+
+D5/D8 learning and feedback rows expire; D11/D12 closed communication/planning
+payloads, expired authentication artifacts and D13 counters have separate cutoffs.
+D9 reports, integrity records and appeals expire after closure plus 24 calendar
+months unless a finite case-specific hold applies. Holds need encrypted rationale,
+an explicit end and a review date within 12 months. Every hold view/change is
+audited and staff revocation is rechecked. Inactive state and audit minimization
+are review queues rather than silently treating inactivity as consent to erase.
+Raw GPS, appearance embeddings, demographic research, contact imports and vendor
+evidence remain uncollected; there is no pretend retention job for absent data.
+
+Local encrypted journals/exports and backup-directory cleanup are implemented.
+Journal tombstones are retained until the operations owner verifies all covered
+copies have expired; no automatic pruning assumes unknown external copies are
+gone. Hosting, off-host journal/backup custody, key recovery, RPO/RTO, media
+recovery, log retention and staffed review owners remain launch decisions.
+Windows Device Guard still blocks local PostgreSQL. Do not evade that policy;
+record local non-database checks separately from real PostgreSQL CI evidence.
+
+## DEC-059 — Enforced deletion and minimal safety continuity (updates DEC-007)
+
+2026-11-18. Founder-approved separate security correction; Spec P20/P22,
+I-12/I-18/I-19/I-20. Migration 0017 preserves only `email_lookup` (the existing
+HMAC-SHA256 lookup) and `expires_at` in `safety.rejoin_denials`. No member ID,
+email ciphertext, case reference, reason or narrative is added. Active restriction
+at deletion request creates the record; erasure also checks enforcement to cover
+pending requests and replay. Expiry is the original request plus
+`retention.D9_SAFETY_AFTER_CLOSURE_MONTHS` in UTC calendar months (24). Retries and
+denied signup attempts cannot renew it. Expired rows stop denying immediately and
+are physically removed by retention. Case legal holds do not extend this record.
+Unenforced or already-lifted accounts get no new denial. Different email addresses
+remain outside this mechanism; do not infer identities from photos or contacts.
+
+Identity authentication receives only a boolean definer function. Request and
+consumption both check it; database identity inserts/email-key updates also guard
+against bypass, serialized with erasure. The existing generic signup/link errors
+remain unchanged. A denied request creates no email-keyed rate counter or mail
+payload outside safety. Keep the lookup key stable for the lifetime of retained
+keys; a future key-rotation design needs dual-key lookup or a reviewed migration.
+
+Erasure removes moderation receipts only for the departing actor or their photos.
+Unrelated retries survive. Operator audit rows made by the departing staff member
+remain, with optional subject linkage cleared; actor ID, action, timestamp and
+opaque event/request IDs remain under the existing audit review. No identity
+payload is retained. Case-access audit remains within its existing D9 boundary.
+Only the erasure owner can perform this exact unlinking; runtime audit writes
+remain append-only and unrelated fields cannot be rewritten.
+
+An old database backup cannot establish the latest enforcement state. Restore
+release therefore also requires a frozen, independently recovered current safety
+database via operator-only `SAFETY_RESTORE_SOURCE_DATABASE_URL`. Its minimal denial
+set is copied directly into the target safety schema, with original expiries,
+and checked for change before readiness. It is never put in the ordinary deletion
+journal or learning snapshots. Missing current safety state keeps recovery closed;
+off-host custody remains a hosting/operations decision, not permission to weaken
+recovery. This adds no vendor, biometric collection, M6 work or deployment approval.
+
+## DEC-060 — Session capacity and test isolation
+
+2026-12-17. Spec P17/P22, I-09/I-10/I-11/I-12/I-18/I-19 and REQ-025.
+The #17 trace showed both the feedback and attention reads pending after
+reload. Web requests held session connections while waiting for independently
+committed rate charges from the same pool. Reserve three identity connections
+for session guards and two for ordinary identity work. This keeps the five
+connection limit, the existing roles and the revocation lock. A failed request
+must still consume its rate budget. A failed feedback read ends the loading
+state and leaves the error visible.
+
+Browser files share one server, venue catalogue and review queues. Run them
+with one worker, use the rendered home page for startup readiness and check
+the completed plan and document title before accessibility scans. Preserve
+the live polling, deadlines and zero retries. Restore tests wait for PostgreSQL
+to observe disconnects before dropping only the named fixture databases.
+Production backup, restore and erasure semantics stay unchanged.
