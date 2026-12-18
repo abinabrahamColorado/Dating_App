@@ -1,32 +1,63 @@
 # Project status
 
-Updated 2026-11-16 (America/Chicago). Working name: **Meetwell**.
+Updated 2026-12-17 (America/Chicago). Working name: **Meetwell**.
 Pilot proposal: Manhattan, New York City; ages 18–30.
 
 Permanent checkout: `E:\Buisness\Dating_App`.
 Remote: `https://github.com/abinabrahamColorado/Dating_App`.
-Current checkpoint: integrating `codex/security-hardening` with main for PR #11.
-M3 PR #6 merged at `010a80b`; main CI 41772404412 passed. M4 PR #8 merged at
-`cc6ecf1`; main CI 42974176138 passed all three jobs after 127 tests passed.
-Setup PR #10 merged at `176207a`. Its Windows PostGIS download failure was fixed
-by PR #12, merged with founder approval at `7f15c33`; main CI
-[43824003084](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43824003084)
-passed `verify`, `windows`, and `dev-services` (127 tests in verification).
+M5 [PR #22](https://github.com/abinabrahamColorado/Dating_App/pull/22) merged with
+founder approval using a merge commit, `83e3a2377ec6aa1c20308958bd37177bb8db17c1`.
+PR #21 fixed the Next.js and semver audit findings at `ad97d96`. PR #23 merged
+the DEC-059 erasure correction at `a431ca3`, followed by PR #14 at `61eb48d`.
+[Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/50088836300)
+passed after the MinIO dependency download succeeded on a second attempt.
 
-[PR #11](https://github.com/abinabrahamColorado/Dating_App/pull/11) adds nonce CSP/HSTS,
-strict nonlocal startup/SMTP checks, secret/dependency CI, privacy-limited local
-monitoring and encrypted backup/fresh-restore tools. See DEC-050/051,
-[checklist](security/checklist.md) and [verification](testing/security-hardening.md).
-Its earlier local full check passed 138 tests on 2026-11-11. Integration head
-`b37a08d` passed five checks; one Windows run failed the existing block/profile
-race assertion. DEC-054 records the founder-approved test synchronization repair;
-fresh CI is pending and historical results do not prove this repaired tree.
-The founder explicitly
-approved the workflow conflict resolution retaining all setup/security steps, then
-merging #11 only with all six checks green. Next update/merge docs/design PR #9 on
-green CI, verify main, and start M5 on its own branch. M5's PR must remain unmerged.
-Monitoring direction is recorded in DEC-053 and the runbook: plan self-hosted
-Uptime Kuma, defer vendor selection until hosting, and add no Sentry/vendor SDK.
+The next authorized change is the separate reliability PR (DEC-060). Its merge
+requires three complete six-check passes on one final commit. Check GitHub for
+the individual run results. After that merge, update #13, #15, #16, #17, #18,
+#19 and #20 in order, merging only those with six successful checks. This
+authorization excludes M6, M7, deployment and real enrollment.
+
+Security PR #11 merged with founder approval at `37bb33f` after all six checks
+passed at `cdab890` (46 unit + 74 PostgreSQL + 18 browser/axe = 138 tests).
+Main CI 43879455326 passed all three quality jobs. DEC-054 records the focused,
+founder-approved block/profile race test synchronization repair.
+Docs/design PR #9 was updated from that main, passed CI 43879610594, and merged
+at `cc61242`. Its three motion-reference files are unchanged and are not integrated
+into application components. Final main CI
+[43881320513](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43881320513)
+passed `verify`, `windows`, and `dev-services` before the M5 branch was created.
+
+M5 is authorized exactly as CODEX_PROMPTS.md: feedback, attendance provenance,
+separate learning datasets/exports, optional success exits/follow-ups, fixed-cohort
+metrics, retention, deletion receipts and restore tombstone replay. Implementation
+and its 162-test suite are complete; PR #22 is now merged. M6, design-motion integration, research
+build cards, deployment and real enrollment are not authorized by this task.
+Monitoring remains the self-hosted Uptime Kuma plan, with vendor selection deferred
+until hosting and no Sentry/vendor SDK (DEC-053).
+
+M5 adds morning-after private feedback, separate invitation and reporting paths,
+attendance provenance, opt-in success follow-ups, separate learning snapshots,
+fixed-cohort metrics and expiring readiness evidence. Deletion covers primary
+data, encrypted media versions and exports; the independent journal is replayed
+before a restored database can serve member requests. D9 retention includes
+audited case-specific hold/release and annual-review controls. DEC-055–058 and
+[the lifecycle runbook](operations/privacy-lifecycle.md) document the boundaries.
+Local evidence: pinned-toolchain frozen install, typecheck, lint, formatting,
+55 unit tests and production build passed. The full local check stops at
+PostgreSQL connection refusal. Hosted Linux verification at `521f1ce` passed
+55 unit + 85 real PostgreSQL/storage + 22 Chromium/axe tests = **162 tests**,
+including old-backup restoration, quarantine and deletion replay. Run
+[43896712076](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43896712076)
+also passed full-history secret scanning and the production dependency audit.
+All six quality jobs at `521f1ce` passed in runs
+[43896712076](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43896712076)
+and [43896938660](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43896938660),
+including complete `corepack pnpm check` on both Windows runners.
+The [PR checks](https://github.com/abinabrahamColorado/Dating_App/pull/22/checks)
+are authoritative for the latest commit's six required Linux, Windows and
+development-service jobs; Windows runs the complete `corepack pnpm check`.
+Never infer current-head CI from a previous commit's result.
 
 Local verification on 2026-11-16 could not start PostgreSQL: Windows Device Guard
 blocked the existing `.local/tools/pgsql/bin/postgres.exe`. No policy exception,
@@ -165,14 +196,15 @@ founder's explicit M1 merge and M2 authorization in DEC-035.
 ## Release limits and next work
 
 Account APIs require local/test mode and a loopback origin. Use synthetic accounts.
-Birth-date entry is not identity verification. Deletion currently disables access;
-it does not erase data. Chat and joint plans were merged in PR #8;
-feedback, erasure/restore and event Go remain unbuilt. No serving model, member
+Birth-date entry is not identity verification. Chat and joint plans were merged
+in PR #8. M5 feedback, metrics and erasure/restore are under verification on their
+own branch. Event Go remains unbuilt. No serving model, member
 GPS collection, real provider integration or live pilot is enabled.
 
-Next: complete the approved #11/#9 integration and green-main gates, then implement
-M5 exactly as CODEX_PROMPTS.md on a separate branch; publish and verify its PR,
-then stop without merging it (DEC-053).
+The approved #11/#9 merges and green-main gates are complete. M5's single PR #22
+is open and has passed all six jobs at its completed implementation commit.
+Next: confirm checks on any final documentation commit, then await the founder's
+review and separate merge approval (DEC-053). M6 is not authorized.
 M1 client retry recovery and ambiguous media-write compensation (G08/G09) remain
 release gates. M2 fixes G02/G03 for current request/case boundaries; M3 now tests
 reservation/delivery/acceptance races. M4 PR #8 proves the chat-delivery and

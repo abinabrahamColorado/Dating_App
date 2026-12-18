@@ -1,4 +1,38 @@
-# Specification trace — M1 evidence
+# Specification trace and milestone evidence
+
+## Reliability verification (DEC-060)
+
+- P17 / I-10 / I-19 — `packages/runtime/src/accounts.ts` separates web session
+  locks from independent identity work. `tests/integration/lifecycle.test.ts`
+  occupies all session slots and verifies the rate charge survives rollback.
+  `tests/e2e/lifecycle.spec.ts` checks reloaded answers and failed reads.
+- P22 / I-12 / I-18 — `tests/integration/backup-restore.test.ts` and
+  `lifecycle.test.ts` verify client disconnects before removing temporary databases.
+- I-09 / I-11 / REQ-025 — `tests/e2e/connections.spec.ts` checks both confirmations,
+  plan content, navigation, the title and axe. `tests/e2e/accounts.spec.ts`
+  scans each public route in a fresh browser context.
+
+## M5 implementation and verification map
+
+2026-11-16, DEC-055–058. New forward migrations 0014–0016; earlier migrations
+are unchanged. Test outcomes and the M5 merge are recorded in PROJECT_STATUS.
+`lifecycle-artifacts.test.ts` also proves authenticated journal failure behavior
+and backup expiry after a filesystem copy; the PostgreSQL suite exercises real
+versioned storage, unrelated-message retry preservation and global abuse budgets.
+
+| Scope               | Implementation                                                                                                                          | Executable evidence                                                                                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P17 / I-10          | `core/feedback`, `db/feedback`, `/feedback`, `/outcomes`, settings success exit                                                         | `tests/unit/lifecycle.test.ts`, `tests/integration/lifecycle.test.ts`, `tests/e2e/lifecycle.spec.ts`: private optional answers, one prompt, missing/disputed provenance, separate invitation, consent/revoke/idempotence |
+| P17/P20 / I-11/I-12 | Post-meeting independent integrity/safety links; learning experience/logistics schemas and explicit export projection                   | Database role denials and forbidden-column assertions in lifecycle integration tests; post-meeting links/axe in lifecycle E2E                                                                                            |
+| P26/P23             | `core/metrics`, `db/metrics`, fixed cohorts, suppressed snapshots, `/ops/metrics`, audited expiring readiness evidence                  | Fixture cohort definitions, distinct-member counting, incomplete outcomes and suppression unit/property tests; disjoint/fixed cohort and revoked-staff PostgreSQL tests                                                  |
+| P22 / I-18          | `db/lifecycle`, independent encrypted journal, version-aware media purge, worker maintenance, `replay-deletions`, readiness attestation | Real PostgreSQL erasure, pending export/erasure race, storage-failure receipt, old-backup restore/quarantine/replay, D5/D8/D11/D12/D13 expiry tests                                                                      |
+| P22 / I-12/I-20     | D9 closure clocks, finite encrypted case holds, `/ops/safety/retention`, narrow maintenance functions                                   | Hold/release/expiry, per-row audited view, denied app/learning/worker narrative access and revoked-staff tests                                                                                                           |
+| I-04/I-19           | Guarded explicit invitation; self-scoped history/receipt; shared/exclusive privacy barrier                                              | `lifecycle-architecture.test.ts`, reviewed M2 route/job inventory and existing M3/M4 block races; M5 block before invitation delivery                                                                                    |
+
+No M6 events/Go, model training, research build card, public deployment or real
+enrollment is included. Existing M2/M3/M4 race tests remain required. No new
+member-to-member path bypasses the central deny policy; own historical answers
+do not disclose current profiles or another member's response.
 
 2026-11-16 I-04 verification update (DEC-054):
 `tests/integration/safety.test.ts` gates the real block after it owns the member
@@ -443,10 +477,26 @@ M6 event/Go switches remain off. No research build card is implemented.
   fixed metadata only. Unit and integration tests cover error sentinel omission,
   pg-boss persistence, successful jobs, down/up probes and redirect refusal.
   External alerts and framework/hosting log privacy remain open (DEC-050).
-- P22/I-18 partial infrastructure only: `scripts/database-backup`, backup/restore
+- P22/I-18 backup infrastructure: `scripts/database-backup`, backup/restore
   CLIs and `integration/backup-restore` prove authenticated encrypted archive,
   fresh database recovery, ledger/grants and tamper rejection. Tombstone replay,
-  deletion/retention and production promotion remain unimplemented M5 work (DEC-051).
+  deletion/retention are implemented by M5 (DEC-057/058); production promotion
+  still needs founder approval.
 - CI full-history gitleaks, production dependency audit and weekly updates are
   recorded in `security/checklist.md`; these do not replace runtime authorization
   tests or launch readiness review.
+
+## Enforced deletion correction (DEC-007 / DEC-059)
+
+- P20/P22, I-12/I-18/I-19: migration `0017_enforced_rejoin`, `db/accounts` and
+  `db/lifecycle` retain only a safety-scoped keyed email plus finite D9 expiry.
+  `integration/erasure-enforcement` proves active versus lifted/no enforcement,
+  request/consume denial, case normalization, privacy-lock race, expiry, direct
+  insert/update guards, role isolation and unchanged legitimate rejoining.
+- I-18/I-20: the same suite proves only affected moderation receipts are deleted,
+  staff operator/case audit survives, subject linkage is removed, and history
+  mutation remains forbidden. Existing audit-review scheduling is unchanged.
+- I-18: `scripts/replay-deletions` requires a frozen current safety source in
+  addition to independent tombstones. `integration/lifecycle` restores an archive
+  made before enforcement/deletion, rejects using the target as its safety source,
+  and proves the denied email survives recovery without extending its expiry.
