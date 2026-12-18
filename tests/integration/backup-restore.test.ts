@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { migrate } from '../../packages/db/src/migrate';
 import { Envelope } from '../../packages/db/src/encryption';
 import { backupDatabase, restoreDatabase } from '../../scripts/database-backup';
+import { waitForDatabaseDisconnect } from '../fixtures/restore-cleanup';
 it('I-12 I-18 P22 encrypted backup restores data, migration ledger and role boundaries into a fresh quarantined database without changing the source', async () => {
   const url = process.env.TEST_DATABASE_URL;
   if (!url || !new URL(url).pathname.endsWith('_test'))
@@ -100,14 +101,16 @@ it('I-12 I-18 P22 encrypted backup restores data, migration ledger and role boun
       (await source.query('SELECT name,checksum FROM ops.schema_migrations ORDER BY name')).rows,
     ).toEqual(ledger);
   } finally {
-    await source?.end();
-    await restored?.end();
-    for (const name of [restoredName, sourceName])
-      if (name) {
+    try {
+      await Promise.all([source?.end(), restored?.end()]);
+      for (const name of [restoredName, sourceName]) {
+        if (!name) continue;
         expect(name).toMatch(/^meetwell_(restore_[a-f0-9]{32}|backup_[a-f0-9]{32}_test)$/);
-        await cluster.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+        await waitForDatabaseDisconnect(cluster, name);
+        await cluster.query(`DROP DATABASE IF EXISTS "${name}"`);
       }
-    await cluster.end();
-    await rm(directory, { recursive: true, force: true });
+    } finally {
+      await Promise.all([cluster.end(), rm(directory, { recursive: true, force: true })]);
+    }
   }
 }, 90000);
