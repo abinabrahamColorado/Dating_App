@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto';
 import { lifecycleBrowser } from '../fixtures/lifecycle-browser';
 import { refreshMetrics } from '../../packages/db/src/metrics';
 const f = lifecycleBrowser();
-test.describe.configure({ mode: 'serial' });
 test.afterAll(f.close);
 async function axe(page: Page) {
   expect(
@@ -67,12 +66,46 @@ test('I-10 I-11 post-meeting feedback and independent invitation work under CSP 
         ])
       ).rowCount,
     ).toBe(1);
-    await page.reload();
+    // The shell checks attention consent concurrently with the feedback list.
+    // Observe both new requests before the reload can dispatch either of them.
+    const [list, attention] = await Promise.all([
+      page.waitForResponse(
+        (r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/v1/feedback',
+      ),
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === 'GET' &&
+          new URL(r.url()).pathname === '/api/v1/outcomes/attention',
+      ),
+      page.reload(),
+    ]);
+    expect(list.status()).toBe(200);
+    expect(attention.status()).toBe(200);
+    const cards = (await list.json()) as { id: string; answer: unknown }[];
+    expect(cards.some((card) => card.id === meeting.id && !!card.answer)).toBe(true);
     await expect(page.getByText('No new questions.')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Did you meet?' })).toHaveCount(0);
   } finally {
     await other.close();
     await operator.close();
   }
+});
+test('I-10 a failed feedback read ends loading without claiming there are no questions', async ({
+  page,
+}) => {
+  await f.member(page);
+  await page.route('**/api/v1/feedback', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: 'This action is temporarily unavailable. Please try again.' },
+    }),
+  );
+  await page.goto('/feedback');
+  const alert = page.getByRole('main').getByRole('alert');
+  await expect(alert).toHaveText('This action is temporarily unavailable. Please try again.');
+  await expect(alert).toBeVisible();
+  await expect(page.getByText('Loading your meetings…')).toHaveCount(0);
+  await expect(page.getByText('No new questions.')).toHaveCount(0);
 });
 test('I-10 optional success exit and separately consented follow-up remain accessible after exit', async ({
   page,
