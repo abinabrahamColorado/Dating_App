@@ -1,9 +1,21 @@
 # Specification trace and milestone evidence
 
+## Reliability verification (DEC-060)
+
+- P17 / I-10 / I-19 — `packages/runtime/src/accounts.ts` separates web session
+  locks from independent identity work. `tests/integration/lifecycle.test.ts`
+  occupies all session slots and verifies the rate charge survives rollback.
+  `tests/e2e/lifecycle.spec.ts` checks reloaded answers and failed reads.
+- P22 / I-12 / I-18 — `tests/integration/backup-restore.test.ts` and
+  `lifecycle.test.ts` verify client disconnects before removing temporary databases.
+- I-09 / I-11 / REQ-025 — `tests/e2e/connections.spec.ts` checks both confirmations,
+  plan content, navigation, the title and axe. `tests/e2e/accounts.spec.ts`
+  scans each public route in a fresh browser context.
+
 ## M5 implementation and verification map
 
 2026-11-16, DEC-055–058. New forward migrations 0014–0016; earlier migrations
-are unchanged. Test outcomes and the unmerged PR are recorded in PROJECT_STATUS.
+are unchanged. Test outcomes and the M5 merge are recorded in PROJECT_STATUS.
 `lifecycle-artifacts.test.ts` also proves authenticated journal failure behavior
 and backup expiry after a filesystem copy; the PostgreSQL suite exercises real
 versioned storage, unrelated-message retry preservation and global abuse budgets.
