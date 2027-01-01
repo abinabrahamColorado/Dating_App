@@ -500,3 +500,10 @@ M6 event/Go switches remain off. No research build card is implemented.
   addition to independent tombstones. `integration/lifecycle` restores an archive
   made before enforcement/deletion, rejects using the target as its safety source,
   and proves the denied email survives recovery without extending its expiry.
+
+## Profile safety fixture (DEC-061)
+
+- I-03, I-11 · Spec P4, P20. The independent-help test in
+  `tests/e2e/safety.spec.ts` persists the initial preference revision and
+  verifies the profile preview on `/app` before checking the reporting link.
+  The onboarding guard in `apps/web/app/app/page.tsx` remains intact.

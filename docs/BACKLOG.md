@@ -14,9 +14,9 @@ main CI 43881320513 passed. M5 is implemented in
 [PR #22](https://github.com/abinabrahamColorado/Dating_App/pull/22); verification
 evidence is recorded in PROJECT_STATUS.md. It merged on 2026-11-18 at `83e3a23`.
 PR #21 cleared the Next.js and semver production advisories. The DEC-059
-erasure correction and checkout update merged in #23 and #14. Verify the
-DEC-060 reliability changes before taking the remaining dependency updates
-one at a time. Keep the unchanged production audit on every update.
+erasure correction and checkout update merged in #23 and #14. DEC-060 merged
+in #24. Recheck #17 separately after the DEC-061 fixture correction lands.
+Keep the unchanged production audit on every update.
 Research build cards remain unauthorized.
 Monitoring vendor selection waits for hosting. Plan self-hosted Uptime Kuma;
 no Sentry or vendor SDK. See [monitoring](operations/monitoring.md).
