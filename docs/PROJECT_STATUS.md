@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-17 (America/Chicago). Working name: **Meetwell**.
+Updated 2027-01-01 (America/Chicago). Working name: **Meetwell**.
 Pilot proposal: Manhattan, New York City; ages 18–30.
 
 Permanent checkout: `E:\Buisness\Dating_App`.
@@ -12,11 +12,16 @@ the DEC-059 erasure correction at `a431ca3`, followed by PR #14 at `61eb48d`.
 [Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/50088836300)
 passed after the MinIO dependency download succeeded on a second attempt.
 
-The next authorized change is the separate reliability PR (DEC-060). Its merge
-requires three complete six-check passes on one final commit. Check GitHub for
-the individual run results. After that merge, update #13, #15, #16, #17, #18,
-#19 and #20 in order, merging only those with six successful checks. This
-authorization excludes M6, M7, deployment and real enrollment.
+Reliability PR #24 passed three six-check runs and merged at `b1826c2`.
+Updates #13, #15, #16, #19, #20 and #18 followed. The approved #18 head
+`ec345e0` merged at `9e2af86`. [Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/53216763372)
+passed all three jobs. Local services started successfully on 2027-01-01.
+
+DEC-061 repairs the incomplete test account observed on #17 in a separate
+tests/docs PR. Leave #17 open. The fixture PR and React types update #25 each
+require current main and six passing checks before merge. The founder next
+authorized M7 hardening for review only, with M6 explicitly deferred.
+No deployment, real enrollment or research cards are authorized.
 
 Security PR #11 merged with founder approval at `37bb33f` after all six checks
 passed at `cdab890` (46 unit + 74 PostgreSQL + 18 browser/axe = 138 tests).

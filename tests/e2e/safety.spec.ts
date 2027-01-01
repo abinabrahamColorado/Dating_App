@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { AccountStore } from '../../packages/db/src/accounts';
 import { hashToken } from '../../packages/db/src/encryption';
 import { accountConfig } from '../../packages/config/src/accounts';
-import { syntheticProfile } from '../fixtures/accounts';
+import { syntheticPreferences, syntheticProfile } from '../fixtures/accounts';
 import { putPhoto } from '../../apps/web/server/media';
 const url = process.env.TEST_DATABASE_URL;
 if (!url || !new URL(url).pathname.endsWith('_test')) throw Error('Real isolated test DB required');
@@ -62,6 +62,7 @@ async function seed(page: Page, staff = false) {
     accepted: true,
   });
   await db.saveProfile(id, randomUUID(), 0, syntheticProfile);
+  await db.savePreferences(id, randomUUID(), 0, syntheticPreferences);
   await admin.query("UPDATE app.members SET state='ACTIVE' WHERE id=$1", [id]);
   if (staff)
     await admin.query("INSERT INTO ops.staff(member_id,role) VALUES($1,'safety_reviewer')", [id]);
@@ -165,7 +166,10 @@ test('I-11 independent public help, settings report without block/detail, acknow
   await axe(page);
   await page.getByRole('link', { name: 'My reports and account review', exact: true }).click();
   await axe(page);
+  expect(await db.preferenceHistory(a.id)).toHaveLength(1);
   await page.goto('/app');
+  await expect(page.getByText('YOUR PROFILE PREVIEW', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL('/app');
   await expect(page.getByRole('link', { name: 'Something felt off', exact: true })).toBeVisible();
 });
 test('I-04 I-11 profile and approved photo access stop bilaterally, block stays independent, report survives unavailable subject', async ({

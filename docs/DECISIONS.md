@@ -898,3 +898,14 @@ the completed plan and document title before accessibility scans. Preserve
 the live polling, deadlines and zero retries. Restore tests wait for PostgreSQL
 to observe disconnects before dropping only the named fixture databases.
 Production backup, restore and erasure semantics stay unchanged.
+
+## DEC-061 — Complete the profile safety fixture
+
+2027-01-01 · Spec P4, P20 · I-03, I-11
+
+The [failed #17 run](https://github.com/abinabrahamColorado/Dating_App/actions/runs/50205508115/job/154836901943)
+showed an active synthetic profile with no preference revision. The dashboard
+correctly redirected to onboarding. Seed one revision through the account store
+before activation. Assert its presence, the preview and the dashboard URL before
+checking the safety link. Keep production onboarding and all existing assertions,
+timeouts and retry settings unchanged.
