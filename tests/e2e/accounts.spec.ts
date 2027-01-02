@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { lookupToken } from '../../packages/db/src/encryption';
 import { accountConfig as c } from '../../packages/config/src/accounts';
-import { pilot } from '../../packages/config/src/pilot';
+import { launch, pilot } from '../../packages/config/src/pilot';
 import { syntheticProfile, syntheticPreferences } from '../fixtures/accounts';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -131,13 +131,21 @@ test('I-01 and REQ-021 real email-to-onboarding flow stays under three minutes; 
 }) => {
   const start = Date.now();
   const user = await signin(page);
+  const step = (number: number) =>
+    page.getByRole('heading', { name: new RegExp(`^Step ${number} of 6`) });
+  const next = page.getByRole('button', { name: 'Continue', exact: true });
   await axe(page);
   await page.getByLabel('Birth date').fill('2015-01-01');
   await page.getByLabel('I acknowledge the development terms and privacy notice.').check();
   await page.getByRole('button', { name: 'Confirm eligibility' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('adults aged 18–30');
+  await expect(page.getByLabel('Birth date')).toBeFocused();
+  await expect(page.getByLabel('Birth date')).toHaveAccessibleDescription(/adults aged/);
   await page.getByLabel('Birth date').fill('2002-01-15');
   await page.getByRole('button', { name: 'Confirm eligibility' }).click();
+  await expect(step(1)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Chosen display name')).toBeFocused();
   await page.getByLabel('Chosen display name').fill('Synthetic Finch');
   await page.getByLabel('I describe my gender as').selectOption('nonbinary');
   await page
@@ -147,18 +155,54 @@ test('I-01 and REQ-021 real email-to-onboarding flow stays under three minutes; 
     .getByRole('combobox', { name: 'Relationship structure', exact: true })
     .selectOption('monogamous');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(step(2)).toBeFocused();
+  await page.getByRole('button', { name: 'Back' }).press('Enter');
+  await expect(step(1)).toBeFocused();
+  await expect(page.getByLabel('Chosen display name')).toHaveValue('Synthetic Finch');
+  await next.press('Enter');
+  await expect(step(2)).toBeFocused();
   await page.getByLabel('Your broad area').selectOption('chelsea');
   await page.getByLabel('Maximum travel time, in minutes').fill('30');
   await page.getByLabel('How you would travel').selectOption('transit');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(step(3)).toBeFocused();
+  await page.getByLabel('A small thing that makes my day…').fill('A synthetic answer.');
+  await next.press('Enter');
+  const art = page.getByLabel('Art', { exact: true });
+  await expect(art).toBeFocused();
+  await expect(art).toHaveAttribute('aria-invalid', 'true');
+  await expect(art).toHaveAccessibleDescription(/Choose .* interests/);
   for (const interest of ['Art', 'Books', 'Cooking', 'Coffee', 'Film'])
     await page.getByLabel(interest, { exact: true }).check();
   await page.getByLabel('A small thing that makes my day…').fill('A quiet page and a warm cup.');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(step(4)).toBeFocused();
   await page.getByLabel('Nonbinary people', { exact: true }).check();
+  const minimum = page.getByLabel('Minimum age');
+  const maximum = page.getByLabel('Maximum age');
+  await minimum.fill(String(launch.maximumAge));
+  await maximum.fill(String(launch.minimumAge));
+  await next.press('Enter');
+  await expect(minimum).toBeFocused();
+  await expect(maximum).toHaveAccessibleDescription(/Minimum age must be/);
+  await axe(page);
+  await minimum.fill(String(launch.minimumAge));
+  await maximum.fill(String(launch.maximumAge));
+  await expect(maximum).not.toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(step(5)).toBeFocused();
+  const addWindow = page.getByRole('button', { name: 'Add a weekly window' });
+  await addWindow.press('Enter');
+  await expect(page.getByLabel('Day 1')).toBeFocused();
+  await page.getByLabel('Until 1').fill('09:00');
+  await page.getByRole('button', { name: 'Save and add photos' }).press('Enter');
+  await expect(page.getByLabel('From 1')).toBeFocused();
+  await expect(page.getByLabel('Until 1')).toHaveAccessibleDescription(/end time after the start/);
+  await page.getByRole('button', { name: 'Remove window 1' }).press('Enter');
+  await expect(addWindow).toBeFocused();
   await page.getByLabel('I’m flexible this week').check();
   await page.getByRole('button', { name: 'Save and add photos' }).click();
+  await expect(step(6)).toBeFocused();
   for (let i = 0; i < 2; i++) {
     await page.getByLabel('Add a photo', { exact: false }).setInputFiles({
       name: `synthetic-${i}.png`,

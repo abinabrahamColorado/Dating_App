@@ -109,5 +109,7 @@ jobs:
         if: failure()
         with:
           name: synthetic-browser-test-results
-          path: test-results/
+          # Only opaque test IDs and status. Never upload DOM/network snapshots.
+          path: test-results/.last-run.json
+          include-hidden-files: true
           retention-days: 3

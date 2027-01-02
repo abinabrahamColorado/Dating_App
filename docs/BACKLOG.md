@@ -15,7 +15,8 @@ main CI 43881320513 passed. M5 is implemented in
 evidence is recorded in PROJECT_STATUS.md. It merged on 2026-11-18 at `83e3a23`.
 PR #21 cleared the Next.js and semver production advisories. The DEC-059
 erasure correction and checkout update merged in #23 and #14. DEC-060 merged
-in #24. Recheck #17 separately after the DEC-061 fixture correction lands.
+in #24. DEC-061 landed in #26 and React types merged in #25. Recheck #17
+separately with founder authorization.
 Keep the unchanged production audit on every update.
 Research build cards remain unauthorized.
 Monitoring vendor selection waits for hosting. Plan self-hosted Uptime Kuma;
@@ -171,6 +172,29 @@ Pricing/payments; demographic research; pooled models/embeddings; broad neighbor
 - Product research: proposed comprehension/coverage/planning/Go/cost experiments
   need a reviewed protocol and relevant live safety/privacy gates. No competitor
   outcome, unique algorithm or market advantage has been established by desk research.
+
+## M7 review and remaining release work
+
+Use the [release assessment](RELEASE_READINESS.md) and DEC-062–066.
+The current review includes HTTP authorization, per-actor budgets, artifact
+checks, mobile accessibility, failure handling and operations documentation.
+This supersedes the earlier planning notes for those items. M5 is merged.
+
+- Founder and counsel must resolve the [privacy departures](PRIVACY_REVIEW.md),
+  particularly D12 meeting-time linkage, history, holds, case assignment,
+  raw identifiers, audit and tombstone retirement. Do not silently change
+  retention or remove evidence.
+- Recovery owner must reconcile pending requests and all post-backup security
+  changes before reopening traffic. Exercise loss of a source or journal,
+  media custody and key rotation with the actual host.
+- Assign incident, safety, independent appeal, venue and accessibility reviewers.
+  Complete the [human audit](testing/m7-accessibility.md), safety walkthroughs,
+  slow-delivery and abuse-load exercises and the [runbook](RUNBOOK.md) drills.
+- Reassess the proposed caps under assistive, multiple-device and shared-network
+  use. Inspect historical operator seeds before releasing any old projection.
+- M6 remains unauthorized. Token replay, event end, stale epochs, restarts,
+  presence leases, push timing and staffed-window shutdown need independent
+  tests before any live Go experiment. No research cards are authorized.
 
 ## Infrastructure verification
 

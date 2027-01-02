@@ -19,6 +19,7 @@ import { sanitizePhoto, putPhoto, getPhoto, deletePhoto } from './media';
 import { deliverAuthMail } from './mail';
 import { passkeyOptions, verifyPasskey } from './passkeys';
 import { handleSafety } from './safety-api';
+import { chargeQuery } from './query-budget';
 import { handleExplore } from './explore-api';
 import { handleConnections } from './connections-api';
 import { handleLifecycle } from './lifecycle-api';
@@ -316,7 +317,9 @@ export async function handle(request: Request, path: string[]) {
           });
         return json(result);
       }
-      if (
+      if (request.method === 'POST' && ['profile', 'preferences'].includes(route)) {
+        await chargeQuery(auth.memberId, 'write', route, request);
+      } else if (
         request.method === 'POST' &&
         !(await db.rateLimit(`write:${auth.memberId}`, c.WRITE_REQUESTS_PER_MINUTE, 60))
       )

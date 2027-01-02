@@ -17,11 +17,23 @@ Updates #13, #15, #16, #19, #20 and #18 followed. The approved #18 head
 `ec345e0` merged at `9e2af86`. [Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/53216763372)
 passed all three jobs. Local services started successfully on 2027-01-01.
 
-DEC-061 repairs the incomplete test account observed on #17 in a separate
-tests/docs PR. Leave #17 open. The fixture PR and React types update #25 each
-require current main and six passing checks before merge. The founder next
-authorized M7 hardening for review only, with M6 explicitly deferred.
-No deployment, real enrollment or research cards are authorized.
+The DEC-061 tests/docs [fixture PR #26](https://github.com/abinabrahamColorado/Dating_App/pull/26)
+passed six checks and merged at `fcd0149`. [Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/53219233749)
+passed. The separate [React types update #25](https://github.com/abinabrahamColorado/Dating_App/pull/25)
+was updated from that main and passed six checks at `c817e7e`. It merged at
+`95e469a`. [Main CI](https://github.com/abinabrahamColorado/Dating_App/actions/runs/53220318988)
+passed all three jobs, including secret scanning and dependency audit.
+Dependency PR #17 remains open for a separate decision.
+
+**M7 is the current review branch** (`codex/m7-release-readiness`).
+The founder specifically deferred M6. Review [the release assessment](RELEASE_READINESS.md),
+[runbook](RUNBOOK.md), [privacy inventory](PRIVACY_REVIEW.md) and
+[accessibility audit](testing/m7-accessibility.md). DEC-062–066 explain
+scope, budgets, privacy boundaries, accessibility and test isolation.
+Local Windows verification reached 60 unit, 99 integration and 168 browser
+tests. Check both GitHub runs on the exact PR head before considering merge.
+Stop for founder review. No M7 merge, M6 work, deployment, real enrollment
+or research cards are authorized.
 
 Security PR #11 merged with founder approval at `37bb33f` after all six checks
 passed at `cdab890` (46 unit + 74 PostgreSQL + 18 browser/axe = 138 tests).
@@ -48,9 +60,9 @@ data, encrypted media versions and exports; the independent journal is replayed
 before a restored database can serve member requests. D9 retention includes
 audited case-specific hold/release and annual-review controls. DEC-055–058 and
 [the lifecycle runbook](operations/privacy-lifecycle.md) document the boundaries.
-Local evidence: pinned-toolchain frozen install, typecheck, lint, formatting,
-55 unit tests and production build passed. The full local check stops at
-PostgreSQL connection refusal. Hosted Linux verification at `521f1ce` passed
+During M5 the pinned install, typecheck, lint, formatting, 55 unit tests and
+production build passed locally. PostgreSQL refused the connection at the
+time. Hosted Linux verification at `521f1ce` passed
 55 unit + 85 real PostgreSQL/storage + 22 Chromium/axe tests = **162 tests**,
 including old-backup restoration, quarantine and deletion replay. Run
 [43896712076](https://github.com/abinabrahamColorado/Dating_App/actions/runs/43896712076)
@@ -66,15 +78,12 @@ Never infer current-head CI from a previous commit's result.
 
 Local verification on 2026-11-16 could not start PostgreSQL: Windows Device Guard
 blocked the existing `.local/tools/pgsql/bin/postgres.exe`. No policy exception,
-replacement executable or security-control change was attempted. The machine's
-security administrator must resolve that local execution block before local
-database checks can resume; fresh GitHub CI is independent evidence, not a claim
-that the local environment works. Existing local data is preserved.
-Main rules remain inactive pending GitHub sign-in in the in-app tab. Workspace
-access with Approve for me remains a recommendation, not a verified permission
-profile: the current chat still has Full Access/never. The app controls could not
-be re-inspected while the native windows were minimized; follow the documented
-composer steps after this run, then verify a full check under the chosen profile.
+replacement executable or security-control change was attempted. The failure
+did not recur on 2026-12-17 or 2027-01-01. Local data is preserved.
+GitHub reports main as unprotected. Keep enforcing explicit approvals and
+CI until branch protections are verified. The M7 chat uses workspace write
+access with automatic review. The permanent checkout still requires scoped
+write permission when a session starts outside the project.
 No research build card is authorized.
 See [development setup](DEVELOPMENT_SETUP.md) and DEC-049 for settings evidence,
 remaining UI actions and permissions tradeoffs.
@@ -144,7 +153,7 @@ Setup audit on 2026-11-11: `corepack pnpm install --frozen-lockfile` and full
 formatting, 42 unit/property/architecture tests, 70 real PostgreSQL tests,
 production build and 15 Chromium/axe tests (127 total). The first run discovered
 a missing Playwright browser cache; installing the pinned Chromium restored it.
-Services were stopped with local data preserved. Setup PR CI remains to be checked.
+Services were stopped with local data preserved. Setup PR #10 subsequently merged.
 
 M4 full `pnpm check` passed: typecheck, lint, formatting, 42 unit/property/
 architecture tests, 70 real PostgreSQL tests, production build and 15 Chromium/axe
@@ -202,14 +211,12 @@ founder's explicit M1 merge and M2 authorization in DEC-035.
 
 Account APIs require local/test mode and a loopback origin. Use synthetic accounts.
 Birth-date entry is not identity verification. Chat and joint plans were merged
-in PR #8. M5 feedback, metrics and erasure/restore are under verification on their
-own branch. Event Go remains unbuilt. No serving model, member
+in PR #8. M5 feedback, metrics and erasure/restore merged in #22.
+Event Go remains unbuilt. No serving model, member
 GPS collection, real provider integration or live pilot is enabled.
 
-The approved #11/#9 merges and green-main gates are complete. M5's single PR #22
-is open and has passed all six jobs at its completed implementation commit.
-Next: confirm checks on any final documentation commit, then await the founder's
-review and separate merge approval (DEC-053). M6 is not authorized.
+The approved #11/#9 merges and green-main gates are complete. The current
+stop point is the M7 review PR. M6 is not authorized.
 M1 client retry recovery and ambiguous media-write compensation (G08/G09) remain
 release gates. M2 fixes G02/G03 for current request/case boundaries; M3 now tests
 reservation/delivery/acceptance races. M4 PR #8 proves the chat-delivery and

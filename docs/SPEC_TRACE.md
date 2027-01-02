@@ -507,3 +507,30 @@ M6 event/Go switches remain off. No research build card is implemented.
   `tests/e2e/safety.spec.ts` persists the initial preference revision and
   verifies the profile preview on `/app` before checking the reporting link.
   The onboarding guard in `apps/web/app/app/page.tsx` remains intact.
+
+## M7 verification on the implemented service
+
+The [release assessment](RELEASE_READINESS.md) lists I-01 through I-20,
+the six P23 decisions and the gaps before enrollment. DEC-062 records the
+founder's M6 exclusion. The original numbered inventory remains the baseline.
+
+- REQ-025, I-11. [Accessibility review](testing/m7-accessibility.md),
+  `tests/e2e/accessibility.spec.ts`, `accounts.spec.ts` and `connections.spec.ts`
+  cover navigation, error handling, touch targets and narrow-screen operation.
+- REQ-150–156, I-04, I-13, I-14, I-17, I-19, I-20. The API dispatchers call
+  `apps/web/server/query-budget.ts` and `AccountStore.rateLimit` with migration 0018.
+  `tests/e2e/release.spec.ts` verifies both windows, stale sessions,
+  blocks across devices, generic errors, no-store and unavailable Go paths.
+  `tests/unit/authorization.test.ts` inventories the real HTTP operations
+  exercised by `tests/e2e/authorization.spec.ts` using
+  `tests/fixtures/authorization.ts`. Per-case assignment remains open.
+- REQ-157–169, I-12, I-15, I-17, I-18. `tests/unit/privacy-scan.test.ts` and
+  `tests/integration/privacy-scan.test.ts` use `tests/fixtures/privacy-scan.ts`
+  on real artifacts and failure paths. See DEC-005, DEC-064 and the
+  [implemented D1–D15 boundary review](PRIVACY_REVIEW.md).
+- REQ-182–191. The release assessment applies the pilot and experiment
+  constraints. `tests/integration/release.test.ts` covers the rules allocator,
+  capacity exhaustion, authorization failure, venue invalidation, stable
+  choices and simultaneous mail scheduling. Live event evidence is deferred.
+- REQ-192, REQ-193. [Operations](RUNBOOK.md) and [privacy](PRIVACY_REVIEW.md)
+  identify the decisions and drills that require human owners.

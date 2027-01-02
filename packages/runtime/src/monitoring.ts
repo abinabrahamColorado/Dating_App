@@ -37,8 +37,11 @@ export async function monitoredJob<T>(run: () => Promise<T>): Promise<T> {
     return await run();
   } catch {
     operationalEvent('worker.job.failed');
-    // pg-boss persists thrown errors. Replace arbitrary DB/provider details before that sink.
-    throw new Error('JOB_FAILED');
+    // pg-boss records the replacement stack in both job output and tracing.
+    // Avoid exposing the host's user directory or application paths (Spec P21).
+    const failure = new Error('JOB_FAILED');
+    failure.stack = 'Error: JOB_FAILED';
+    throw failure;
   }
 }
 export async function probeUptime(origin: string): Promise<boolean> {

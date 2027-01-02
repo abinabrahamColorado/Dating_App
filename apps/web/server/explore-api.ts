@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { StoreError, type Authority } from '@meetwell/db/accounts';
 import { ExploreStore } from '@meetwell/db/explore';
-import { pilot } from '@meetwell/config/pilot';
+import { chargeQuery } from './query-budget';
 import { store } from './runtime';
 
 const uuid = z.uuid();
@@ -35,10 +35,7 @@ export async function handleExplore(c: {
 }) {
   const route = `${c.request.method} ${c.path.map((p) => (uuid.safeParse(p).success ? ':id' : p)).join('/')}`;
   if (!Object.hasOwn(exploreRoutes, route)) throw new StoreError('NOT_FOUND');
-  if (
-    !(await store().rateLimit(`explore:${c.auth.memberId}`, pilot.EXPLORE_REQUESTS_PER_MINUTE, 60))
-  )
-    throw new StoreError('RATE_LIMITED');
+  await chargeQuery(c.auth.memberId, 'explore', route, c.request);
   const db = new ExploreStore(store());
   if (route === 'GET explore') return db.own(c.auth);
   if (route === 'POST explore/capacity') return db.capacity(c.auth, c.key(), await c.body());

@@ -909,3 +909,76 @@ correctly redirected to onboarding. Seed one revision through the account store
 before activation. Assert its presence, the preview and the dashboard URL before
 checking the safety link. Keep production onboarding and all existing assertions,
 timeouts and retry settings unchanged.
+
+## DEC-062 — Scope of the M7 review
+
+2027-01-01 · Spec P20–23, P29, P31 · I-04, I-13, I-14, I-17, I-19
+
+The founder requested M7 on a separate branch while expressly deferring M6.
+Keep the original milestone numbers and leave Go, events and push unavailable.
+Exercise real negative requests, unchanged Ghost policy and absent subscriptions.
+Do not substitute those results for live token, epoch, event-end, push timing,
+restart, lease or staffing tests. Require those before any future activation.
+Use synthetic identities on loopback only. M7 is for review, with no authority
+to merge, enroll, deploy or start research cards.
+
+## DEC-063 — Actor budgets across devices
+
+2027-01-01 · Spec P9, P20–22 · I-04, I-11, I-17, I-19
+
+Short rate windows alone allow prolonged enumeration. Charge one bounded
+operation against both the existing per-minute rate and a fixed hourly
+query window before object access, even for misses. Migration 0018 extends the
+same identity counters. It stores no new identifiers. Keep the existing
+retention and deletion paths. The actor key is independent of session, IP,
+target and device. Unknown or repeated selectors fail closed.
+
+Use the proposed `pilot.QUERIES_PER_HOUR` limits for Explore including member
+photos, connection and venue work, feedback, and profile or filter edits.
+Two active chat tabs can keep polling with room for manual actions. Review
+limits and accessibility impact under realistic load before enrollment.
+Safety access, session revocation, outcomes and deletion do not spend this
+hourly allowance. Distributed accounts and bursts across window boundaries
+remain risks. No fingerprinting, location collection or tracking is added.
+
+## DEC-064 — Verify outputs and minimize diagnostics
+
+2027-01-01 · Spec P13, P21–22 · I-12, I-15, I-17, I-18
+
+Keep DEC-005. Recovery archives contain authorized encrypted data. Pseudonymous
+joins and event times in the four approved learning projections remain sensitive.
+Scan synthetic markers in actual logs, worker spans and job output, outboxes,
+encrypted files, opened projections and restored rows under quarantine. Also
+test the detector with deliberate positives. These checks cannot certify
+arbitrary future inputs, infrastructure or processors.
+
+Require UUIDs on operator batch seeds to keep free text out of exports.
+Scheduled seeds are server-controlled. Prior rows are unchanged and require
+review before reuse. Replace failure stacks before pg-boss can persist file
+paths. Disable browser trace retention and publish only opaque test IDs
+and runner status on CI failure. Never copy production data into tests.
+
+## DEC-065 — Accessible navigation and release evidence
+
+2027-01-01 · Spec P4, P17, P21, P23 · REQ-025, I-11
+
+Use fixed, purpose-specific page titles without names or object IDs. Focus
+the new step, invalid field or deletion receipt after changes. Preserve
+action errors across polling. Readers can hide message updates without
+turning off the authorization checks. Keep 44-pixel targets and test keyboard
+order, obstruction, narrow screens, spacing and reduced motion. Keep the
+preview out of search indexing. The [audit](testing/m7-accessibility.md)
+distinguishes local evidence from required human sign-off.
+
+## DEC-066 — Isolate synthetic release data
+
+2027-01-01 · Spec P21–22 · I-18, I-19, I-20
+
+The authorization matrix issues real sessions and exercises immutable
+cohorts and staff readiness writes. Running it in a persistent database
+can consume shared limits and change the next review. Use
+`corepack pnpm test:e2e` to create a fresh, local PostgreSQL database for
+each browser run, keeping the boundary-specific logins. Match test media
+against records created in that database. Wait for disconnects and drop
+only the database generated for this run. Do not force termination,
+truncate the shared database or loosen any audit or immutability trigger.

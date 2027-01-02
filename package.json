@@ -23,7 +23,7 @@
     "format:check": "prettier --check .",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "tsx scripts/test-browser.ts",
     "benchmark:explore": "tsx scripts/benchmark-explore.ts",
     "seed:explore-venue": "tsx scripts/seed-explore-venue.ts",
     "db:migrate": "tsx scripts/migrate.ts",

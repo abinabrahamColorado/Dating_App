@@ -235,7 +235,7 @@ test('I-02 I-05 I-08 I-16 boundaries forbid padding, pass stays private, expiry 
       age: { setting: 'HARD', min: 28, max: 30 },
     });
     const no = await post(staffPage, 'ops/explore', {
-      seed: 'boundaries',
+      seed: randomUUID(),
       members: [a.memberId, b.memberId],
     });
     expect(no.status()).toBe(200);

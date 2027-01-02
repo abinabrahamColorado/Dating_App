@@ -84,10 +84,12 @@ export function VenueCard({ venue: v }: { venue: PublicVenue }) {
 }
 export function ConnectionPage({ id, planId }: { id: string; planId?: string }) {
   const [data, setData] = useState<View | null>(null),
+    [readError, setReadError] = useState(''),
     [error, setError] = useState(''),
     [status, setStatus] = useState(''),
     [busy, setBusy] = useState(false);
   const [older, setOlder] = useState<Open['messages']>([]),
+    [hideMessages, setHideMessages] = useState(false),
     [earlier, setEarlier] = useState<string | null>(null),
     [loadedOlder, setLoadedOlder] = useState(false);
   const [text, setText] = useState(''),
@@ -102,13 +104,17 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
       setData(next);
       if (next.status !== 'OPEN') {
         setOlder([]);
+        setHideMessages(false);
         setOptions(null);
         setText('');
       }
-      setError('');
+      setReadError('');
     } catch (e) {
       setData(null);
-      setError(messageOf(e));
+      setOlder([]);
+      setLoadedOlder(false);
+      setEarlier(null);
+      setReadError(messageOf(e));
     }
   }, [id, planId]);
   useEffect(() => {
@@ -186,10 +192,10 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
           {' · '}
           <Link href="/safety/help">Get help now</Link>
         </p>
-        <Notice error={error} status={status} />
+        <Notice error={readError || error} status={status} />
         {!data ? (
           <p>
-            {error
+            {readError
               ? 'This connection is unavailable. You can still get help or report a concern.'
               : 'Loading your connection…'}
           </p>
@@ -237,7 +243,17 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
                       you are ready. There is no need to send a message.
                     </p>
                   )}
-                  {(loadedOlder ? earlier : data.earlier) && (
+                  {/* Let readers hide automatic updates while authorization
+                      and venue validity checks continue in the background. */}
+                  <button
+                    className="secondary"
+                    aria-controls="messages"
+                    aria-expanded={!hideMessages}
+                    onClick={() => setHideMessages(!hideMessages)}
+                  >
+                    {hideMessages ? 'Show messages' : 'Hide messages'}
+                  </button>
+                  {!hideMessages && (loadedOlder ? earlier : data.earlier) && (
                     <button
                       className="secondary"
                       disabled={busy}
@@ -257,7 +273,12 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
                       Load earlier messages
                     </button>
                   )}
-                  <ol className="chat-messages" aria-label="Messages">
+                  <ol
+                    id="messages"
+                    hidden={hideMessages}
+                    className="chat-messages"
+                    aria-label="Messages"
+                  >
                     {messages.map((m) => (
                       <li key={m.id}>
                         <strong>{m.own ? 'You' : data.profile.displayName}</strong>
@@ -266,7 +287,7 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
                       </li>
                     ))}
                   </ol>
-                  {!messages.length && (
+                  {!hideMessages && !messages.length && (
                     <p>
                       You can ask a question or make a plan whenever you are ready. Messaging is
                       optional.
@@ -507,7 +528,7 @@ export function ConnectionPage({ id, planId }: { id: string; planId?: string }) 
                     )}
                   </div>
                   {p.state === 'CONFIRMED' && (
-                    <div className="actions" aria-label="Optional messages">
+                    <div className="actions" role="group" aria-label="Optional messages">
                       {["I'm here", 'Running late', 'I need to leave'].map((value) => (
                         <button
                           className="secondary"

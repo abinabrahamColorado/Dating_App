@@ -375,7 +375,9 @@ export const capacitySchema = z
   .strict();
 export const batchSchema = z
   .object({
-    seed: z.string().min(1).max(100),
+    // Spec P13/P21: the operator UI generates a random seed. Free text would
+    // reach the learning export. Scheduled batches generate their own seed.
+    seed: z.uuid(),
     members: z.array(z.uuid()).min(2).max(pilot.EXPLORE_MAX_REVIEW_MEMBERS).optional(),
   })
   .strict();

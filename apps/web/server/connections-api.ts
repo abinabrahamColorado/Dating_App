@@ -4,7 +4,7 @@ import { StoreError, type Authority } from '@meetwell/db/accounts';
 import { ConnectionStore } from '@meetwell/db/connections';
 import { VenueStore } from '@meetwell/db/venues';
 import { requireSupportedClient } from '@meetwell/db/client-policy';
-import { pilot } from '@meetwell/config/pilot';
+import { chargeQuery } from './query-budget';
 import { store } from './runtime';
 const uuid = z.uuid();
 export const connectionRoutes = {
@@ -27,14 +27,7 @@ export async function handleConnections(c: {
 }) {
   const route = `${c.request.method} ${c.path.map((p) => (uuid.safeParse(p).success ? ':id' : p)).join('/')}`;
   if (!Object.hasOwn(connectionRoutes, route)) throw new StoreError('NOT_FOUND');
-  if (
-    !(await store().rateLimit(
-      `connections:${c.auth.memberId}`,
-      pilot.CONNECTION_REQUESTS_PER_MINUTE,
-      60,
-    ))
-  )
-    throw new StoreError('RATE_LIMITED');
+  await chargeQuery(c.auth.memberId, 'connections', route, c.request);
   const db = new ConnectionStore(store()),
     venues = new VenueStore(store()),
     query = new URL(c.request.url).searchParams;

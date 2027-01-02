@@ -1,15 +1,24 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { accountConfig as c } from '@meetwell/config/accounts';
 import { Shell } from '../../components/shell';
-import { useMember, api, Notice, messageOf } from '../../components/client';
+import { useMember, api, ApiError, Notice, messageOf } from '../../components/client';
 import { ProfileEditor, Photos } from '../../components/profile-editor';
 export default function Page() {
   const { me, error: loadError, refresh } = useMember();
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const [photos, setPhotos] = useState(false);
+  const [birthError, setBirthError] = useState(false);
+  const birthDate = useRef<HTMLInputElement>(null);
+  const photoStep = useRef<HTMLHeadingElement>(null);
+  const photos = !!me?.profile && me.preferences.length > 0;
+  useEffect(() => {
+    if (birthError) birthDate.current?.focus();
+  }, [birthError]);
+  useEffect(() => {
+    if (photos) photoStep.current?.focus();
+  }, [photos]);
   return (
     <Shell member>
       <section className="form-page wide">
@@ -19,9 +28,11 @@ export default function Page() {
           <br />
           <em>A good beginning.</em>
         </h1>
-        <Notice error={loadError || error} />
+        <div id="eligibility-notice">
+          <Notice error={loadError || error} />
+        </div>
         {!me ? (
-          <p role="status">Loading your account…</p>
+          !loadError && <p role="status">Loading your account…</p>
         ) : !me.registered ? (
           <>
             <p>
@@ -38,6 +49,7 @@ export default function Page() {
                 event.preventDefault();
                 setBusy(true);
                 setError('');
+                setBirthError(false);
                 const form = new FormData(event.currentTarget);
                 try {
                   await api('account/register', {
@@ -48,6 +60,7 @@ export default function Page() {
                   });
                   await refresh();
                 } catch (e) {
+                  setBirthError(e instanceof ApiError && e.status === 422);
                   setError(messageOf(e));
                 } finally {
                   setBusy(false);
@@ -56,7 +69,21 @@ export default function Page() {
             >
               <label>
                 Birth date
-                <input type="date" name="birthDate" required autoComplete="bday" />
+                <input
+                  ref={birthDate}
+                  type="date"
+                  name="birthDate"
+                  required
+                  autoComplete="bday"
+                  aria-invalid={birthError || undefined}
+                  aria-describedby={birthError ? 'eligibility-notice' : undefined}
+                  onChange={() => {
+                    if (birthError) {
+                      setBirthError(false);
+                      setError('');
+                    }
+                  }}
+                />
               </label>
               <label className="check-row">
                 <input type="checkbox" required />I acknowledge the development terms and privacy
@@ -74,23 +101,18 @@ export default function Page() {
               <button disabled={busy}>{busy ? 'Checking…' : 'Confirm eligibility'}</button>
             </form>
           </>
-        ) : photos || (me.profile && me.preferences.length > 0) ? (
+        ) : photos ? (
           <>
             <div className="progress">
-              <p>Step 6 of 6 · Your photos</p>
+              <h2 ref={photoStep} tabIndex={-1}>
+                Step 6 of 6 · Your photos
+              </h2>
               <progress max={6} value={6} aria-label="Profile progress" />
             </div>
             <Photos me={me} refresh={refresh} />
           </>
         ) : (
-          <ProfileEditor
-            me={me}
-            wizard
-            onSaved={async () => {
-              await refresh();
-              setPhotos(true);
-            }}
-          />
+          <ProfileEditor me={me} wizard onSaved={refresh} />
         )}
       </section>
     </Shell>

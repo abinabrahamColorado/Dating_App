@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { launch, pilot } from '@meetwell/config/pilot';
 import {
@@ -45,6 +45,24 @@ const steps = [
   'Your boundaries',
   'Room in your week',
 ];
+const preferenceErrors: Record<keyof Preferences, string> = {
+  whoToMeet: 'Choose at least one group of people you would like to meet.',
+  age: 'Minimum age must be less than or equal to maximum age.',
+  intention: 'Choose at least one relationship intention or select “No preference”.',
+  structure: 'Choose at least one relationship structure or select “No preference”.',
+  smoking: 'Choose at least one smoking option or select “No preference”.',
+};
+
+function fieldError(id: string, message?: string) {
+  return {
+    attributes: message ? { 'aria-invalid': true as const, 'aria-describedby': id } : {},
+    notice: message ? (
+      <p role="alert" id={id} className="error">
+        {message}
+      </p>
+    ) : null,
+  };
+}
 function selectOptions(values: readonly string[]) {
   return (
     <>
@@ -64,11 +82,13 @@ function Choice({
   values,
   value,
   update,
+  error,
 }: {
   title: string;
   values: readonly string[];
   value: { setting: 'HARD' | 'STRONG' | 'NONE'; values: string[] };
   update: (v: { setting: 'HARD' | 'STRONG' | 'NONE'; values: string[] }) => void;
+  error: ReturnType<typeof fieldError>;
 }) {
   return (
     <fieldset>
@@ -76,6 +96,7 @@ function Choice({
       <label>
         How should we use this preference?
         <select
+          {...error.attributes}
           value={value.setting}
           onChange={(e) => update({ ...value, setting: e.target.value as typeof value.setting })}
         >
@@ -86,11 +107,13 @@ function Choice({
           ))}
         </select>
       </label>
+      {error.notice}
       <div className="chips">
         {values.map((v) => (
           <label className="chip" key={v}>
             <input
               type="checkbox"
+              {...error.attributes}
               checked={value.values.includes(v)}
               onChange={(e) =>
                 update({
@@ -118,6 +141,18 @@ export function ProfileEditor({
   onSaved: () => Promise<void>;
 }) {
   const [step, setStep] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const [problem, setProblem] = useState<{ field: string; message: string } | null>(null);
+  const errorId = useId();
+  const issue = (field: string) =>
+    fieldError(errorId, problem?.field === field ? problem.message : undefined);
+  useEffect(() => {
+    if (wizard) stepHeading.current?.focus();
+  }, [wizard, step]);
+  useEffect(() => {
+    if (problem) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [problem]);
   const [profile, setProfile] = useState<Partial<Profile>>(
     me.profile?.data ?? {
       interests: [],
@@ -137,6 +172,15 @@ export function ProfileEditor({
   const set = <K extends keyof Profile>(field: K, value: Profile[K]) =>
     setProfile((p) => ({ ...p, [field]: value }));
   const availability = profile.availability ?? { flexible: false, windows: [] };
+  const previousWindows = useRef(availability.windows.length);
+  const addWindow = useRef<HTMLButtonElement>(null);
+  const lastDay = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const count = availability.windows.length;
+    if (count > previousWindows.current) lastDay.current?.focus();
+    if (count < previousWindows.current) addWindow.current?.focus();
+    previousWindows.current = count;
+  }, [availability.windows.length]);
   const time = (n: number) =>
     `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
   const minutes = (s: string) => {
@@ -145,29 +189,55 @@ export function ProfileEditor({
   };
   return (
     <form
+      ref={form}
       className="form-stack"
+      onChange={(event) => {
+        if (
+          problem &&
+          event.target instanceof HTMLElement &&
+          event.target.matches('[aria-invalid="true"]')
+        )
+          setProblem(null);
+      }}
       onSubmit={async (event) => {
         event.preventDefault();
         setError('');
         setStatus('');
+        setProblem(null);
+        // Present the core schema's errors on the step that can correct them.
+        // Native required, date and numeric range validation remain enabled.
+        if (show(0) && !profileSchema.shape.displayName.safeParse(profile.displayName).success)
+          return setProblem({
+            field: 'displayName',
+            message: 'Enter a display name using plain text.',
+          });
+        if (show(2) && !profileSchema.shape.interests.safeParse(profile.interests).success)
+          return setProblem({
+            field: 'interests',
+            message: `Choose ${pilot.ONBOARDING_MIN_INTERESTS}–${pilot.ONBOARDING_MAX_INTERESTS} interests.`,
+          });
+        if (show(2) && !profileSchema.shape.prompt.safeParse(profile.prompt).success)
+          return setProblem({ field: 'prompt', message: 'Write a short answer using plain text.' });
+        const pref = preferencesSchema.safeParse(preferences);
+        if (show(3) && !pref.success) {
+          const field = pref.error.issues[0]?.path[0];
+          if (typeof field === 'string' && Object.hasOwn(preferenceErrors, field))
+            return setProblem({ field, message: preferenceErrors[field as keyof Preferences] });
+          return setError('Review your boundaries and try again.');
+        }
         if (wizard && step < steps.length - 1) {
-          if (step === 2 && !profileSchema.shape.interests.safeParse(profile.interests).success) {
-            setError(
-              `Choose ${pilot.ONBOARDING_MIN_INTERESTS}–${pilot.ONBOARDING_MAX_INTERESTS} interests.`,
-            );
-            return;
-          }
-          if (step === 3 && !preferencesSchema.safeParse(preferences).success) {
-            setError(
-              'Choose who you want to meet and at least one value for each active preference.',
-            );
-            return;
-          }
           setStep(step + 1);
           return;
         }
-        const p = profileSchema.safeParse(profile),
-          pref = preferencesSchema.safeParse(preferences);
+        const p = profileSchema.safeParse(profile);
+        if (!p.success) {
+          const window = p.error.issues.find((issue) => issue.path[0] === 'availability')?.path[2];
+          if (typeof window === 'number')
+            return setProblem({
+              field: `window-${window}`,
+              message: `For window ${window + 1}, choose an end time after the start time.`,
+            });
+        }
         if (!p.success || !pref.success) {
           setError('Check all required fields, interests, boundaries and availability windows.');
           return;
@@ -195,9 +265,9 @@ export function ProfileEditor({
     >
       {wizard && (
         <div className="progress">
-          <p>
+          <h2 ref={stepHeading} tabIndex={-1}>
             Step {step + 1} of {steps.length + 1} · {steps[step]}
-          </p>
+          </h2>
           <progress max={steps.length + 1} value={step + 1} aria-label="Profile progress" />
         </div>
       )}
@@ -209,11 +279,13 @@ export function ProfileEditor({
             <input
               required
               maxLength={c.DISPLAY_NAME_MAX}
-              autoComplete="given-name"
+              autoComplete="nickname"
+              {...issue('displayName').attributes}
               value={profile.displayName ?? ''}
               onChange={(e) => set('displayName', e.target.value)}
             />
           </label>
+          {issue('displayName').notice}
           <p>Your profile will show age {me.age}. Your birth date stays private.</p>
           <label>
             I describe my gender as
@@ -306,11 +378,13 @@ export function ProfileEditor({
           <p>
             Choose {pilot.ONBOARDING_MIN_INTERESTS}–{pilot.ONBOARDING_MAX_INTERESTS} interests.
           </p>
+          {issue('interests').notice}
           <div className="chips">
             {interests.map((value) => (
               <label key={value} className="chip">
                 <input
                   type="checkbox"
+                  {...issue('interests').attributes}
                   checked={profile.interests?.includes(value) ?? false}
                   onChange={(e) =>
                     set(
@@ -329,11 +403,13 @@ export function ProfileEditor({
             A small thing that makes my day…
             <textarea
               required
+              {...issue('prompt').attributes}
               maxLength={c.PROMPT_MAX}
               value={profile.prompt ?? ''}
               onChange={(e) => set('prompt', e.target.value)}
             />
           </label>
+          {issue('prompt').notice}
           <label>
             Do you smoke? (optional)
             <select
@@ -350,11 +426,13 @@ export function ProfileEditor({
           <fieldset>
             <legend>Who would you like to meet?</legend>
             <p>Choose all that apply. Introductions must work in both directions.</p>
+            {issue('whoToMeet').notice}
             <div className="chips">
               {genders.map((g) => (
                 <label className="chip" key={g}>
                   <input
                     type="checkbox"
+                    {...issue('whoToMeet').attributes}
                     checked={preferences.whoToMeet.includes(g)}
                     onChange={(e) =>
                       setPreferences({
@@ -393,6 +471,7 @@ export function ProfileEditor({
                 ))}
               </select>
             </label>
+            {issue('age').notice}
             <div className="form-row">
               {(['min', 'max'] as const).map((bound) => (
                 <label key={bound}>
@@ -400,6 +479,7 @@ export function ProfileEditor({
                   <input
                     required
                     type="number"
+                    {...issue('age').attributes}
                     min={launch.minimumAge}
                     max={launch.maximumAge}
                     value={preferences.age[bound]}
@@ -416,6 +496,7 @@ export function ProfileEditor({
           </fieldset>
           <Choice
             title="Their relationship intention"
+            error={issue('intention')}
             values={intentions}
             value={preferences.intention}
             update={(v) =>
@@ -424,6 +505,7 @@ export function ProfileEditor({
           />
           <Choice
             title="Their relationship structure"
+            error={issue('structure')}
             values={structures}
             value={preferences.structure}
             update={(v) =>
@@ -432,6 +514,7 @@ export function ProfileEditor({
           />
           <Choice
             title="Their smoking preference"
+            error={issue('smoking')}
             values={['no', 'sometimes', 'yes']}
             value={preferences.smoking}
             update={(v) => setPreferences({ ...preferences, smoking: v as Preferences['smoking'] })}
@@ -462,6 +545,7 @@ export function ProfileEditor({
               <label>
                 Day {index + 1}
                 <select
+                  ref={index === availability.windows.length - 1 ? lastDay : null}
                   value={window.day}
                   onChange={(e) =>
                     set('availability', {
@@ -492,6 +576,7 @@ export function ProfileEditor({
                   {bound === 'start' ? 'From' : 'Until'} {index + 1}
                   <input
                     type="time"
+                    {...issue(`window-${index}`).attributes}
                     required
                     value={time(window[bound])}
                     onChange={(e) =>
@@ -509,18 +594,21 @@ export function ProfileEditor({
                 type="button"
                 className="secondary"
                 aria-label={`Remove window ${index + 1}`}
-                onClick={() =>
+                onClick={() => {
+                  setProblem(null);
                   set('availability', {
                     ...availability,
                     windows: availability.windows.filter((_, i) => i !== index),
-                  })
-                }
+                  });
+                }}
               >
                 Remove
               </button>
+              {issue(`window-${index}`).notice}
             </div>
           ))}
           <button
+            ref={addWindow}
             type="button"
             className="secondary"
             disabled={availability.windows.length >= c.MAX_WEEKLY_WINDOWS}
@@ -538,7 +626,16 @@ export function ProfileEditor({
       <Notice error={error} status={status} />
       <div className="actions">
         {wizard && step > 0 && (
-          <button className="secondary" type="button" onClick={() => setStep(step - 1)}>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => {
+              setProblem(null);
+              setError('');
+              setStatus('');
+              setStep(step - 1);
+            }}
+          >
             Back
           </button>
         )}
