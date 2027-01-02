@@ -4,6 +4,7 @@ import { FeedbackStore } from '@meetwell/db/feedback';
 import { MetricStore } from '@meetwell/db/metrics';
 import { lifecycleConfig } from '@meetwell/config/lifecycle';
 import { store } from './runtime';
+import { chargeQuery } from './query-budget';
 const uuid = z.uuid();
 export const lifecycleRoutes = {
   'GET feedback': 'own-feedback',
@@ -32,7 +33,8 @@ export async function handleLifecycle(c: {
 }) {
   const route = `${c.request.method} ${c.path.map((x) => (uuid.safeParse(x).success ? ':id' : x)).join('/')}`;
   if (!Object.hasOwn(lifecycleRoutes, route)) throw new StoreError('NOT_FOUND');
-  if (
+  if (c.path[0] === 'feedback') await chargeQuery(c.auth.memberId, 'lifecycle', route, c.request);
+  else if (
     !(await store().rateLimit(
       `lifecycle:${c.auth.memberId}`,
       lifecycleConfig.REQUESTS_PER_MINUTE,

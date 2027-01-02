@@ -53,6 +53,9 @@ export const pilot = {
   EXPLORE_WORK_BATCH_SIZE: 20, // M3 bounded worker sweep, P22.
   EXPLORE_MAX_REVIEW_MEMBERS: 200, // M3 exhaustive pilot graph; refuse larger snapshots, never silently truncate.
   EXPLORE_REQUESTS_PER_MINUTE: 30, // M3 discovery/decision abuse budget, P21.
+  // Spec P21. Per actor across devices, including misses. Two active chat
+  // tabs polling every five seconds use 1,440 reads/hour before manual actions.
+  QUERIES_PER_HOUR: { explore: 240, connections: 1800, lifecycle: 360, write: 120 },
   EXPLORE_MAIL_RETRY_SECONDS: 60, // M3 retry only when transport proves it did not send.
   EXPLORE_MAIL_MAX_ATTEMPTS: 5, // P22 durable bounded delivery; uncertain SMTP is held for review.
   EXPLORE_MAIL_UNCERTAIN_MINUTES: 5, // M3/P22 process loss after claiming a send requires review.

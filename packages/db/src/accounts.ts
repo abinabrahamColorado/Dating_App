@@ -177,19 +177,29 @@ export class AccountStore {
     maximum: number,
     seconds: number,
     connection: Pool | PoolClient = this.identity,
+    hourlyBudget?: number,
   ): Promise<boolean> {
-    const result = await connection.query<{ requests: number }>(
+    // Charge both windows in one atomic statement, independent of any later
+    // rollback. Non-discovery operations sharing a bucket pay only the rate.
+    const result = await connection.query<{ requests: number; queries: number }>(
       `
-      INSERT INTO identity.rate_limits(bucket, window_start, requests) VALUES($1, now(), 1)
+      INSERT INTO identity.rate_limits AS r(bucket, window_start, requests, query_window_start, queries)
+      VALUES($1, now(), 1, CASE WHEN $3::boolean THEN now() END, $3::boolean::int)
       ON CONFLICT(bucket) DO UPDATE SET
-        requests = CASE WHEN identity.rate_limits.window_start <= now() - $2 * interval '1 second'
-          THEN 1 ELSE identity.rate_limits.requests + 1 END,
-        window_start = CASE WHEN identity.rate_limits.window_start <= now() - $2 * interval '1 second'
-          THEN now() ELSE identity.rate_limits.window_start END
-      RETURNING requests`,
-      [bucket, seconds],
+        requests = CASE WHEN r.window_start <= now() - $2 * interval '1 second'
+          THEN 1 ELSE r.requests + 1 END,
+        window_start = CASE WHEN r.window_start <= now() - $2 * interval '1 second'
+          THEN now() ELSE r.window_start END,
+        queries = CASE WHEN NOT $3 THEN r.queries
+          WHEN r.query_window_start IS NULL OR r.query_window_start <= now() - interval '1 hour'
+          THEN 1 ELSE r.queries + 1 END,
+        query_window_start = CASE WHEN $3 AND (r.query_window_start IS NULL
+          OR r.query_window_start <= now() - interval '1 hour') THEN now() ELSE r.query_window_start END
+      RETURNING requests, queries`,
+      [bucket, seconds, hourlyBudget !== undefined],
     );
-    return result.rows[0]!.requests <= maximum;
+    const row = result.rows[0]!;
+    return row.requests <= maximum && (hourlyBudget === undefined || row.queries <= hourlyBudget);
   }
   async requestMagicLink(email: string, browser: string): Promise<string | null> {
     email = email.trim().toLowerCase();

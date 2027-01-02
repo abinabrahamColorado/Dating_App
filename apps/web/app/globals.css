@@ -33,6 +33,7 @@
 }
 body {
   margin: 0;
+  overflow-wrap: anywhere;
   background: var(--paper);
   color: var(--ink);
   font:
@@ -42,6 +43,7 @@ body {
 a {
   color: inherit;
   text-underline-offset: 0.25em;
+  min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -52,6 +54,8 @@ input,
 select,
 textarea {
   font: inherit;
+  min-width: 0;
+  max-width: 100%;
 }
 button,
 .button {
@@ -92,9 +96,15 @@ button:disabled {
   min-height: 44px;
   padding: 0.45rem 1.1rem;
 }
-:focus-visible {
+/* A browser may focus the picker inside a segmented input without applying
+   :focus-visible to its host. Keep the outer focus indicator on every part. */
+:focus-visible,
+input:is([type='date'], [type='time'], [type='datetime-local']):focus-within {
   outline: 3px solid #a3412a;
   outline-offset: 4px;
+}
+.choice-band :focus-visible {
+  outline-color: var(--paper);
 }
 h1,
 h2,
@@ -389,7 +399,7 @@ label {
   font-size: 0.9rem;
   font-weight: 550;
 }
-input:not([type='checkbox']),
+input:not([type='checkbox'], [type='radio']),
 select,
 textarea {
   width: 100%;
@@ -404,13 +414,16 @@ textarea {
   min-height: 100px;
   resize: vertical;
 }
-input[type='checkbox'] {
+input[type='checkbox'],
+input[type='radio'] {
   width: 20px;
   height: 20px;
   accent-color: var(--ink);
   flex-shrink: 0;
 }
-.check-row {
+.check-row,
+.check,
+label:has(input:is([type='checkbox'], [type='radio'])) {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -418,7 +431,7 @@ input[type='checkbox'] {
 }
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 fieldset {
@@ -501,6 +514,12 @@ legend {
   padding-block: 1rem;
   border-bottom: 1px solid var(--line);
   font-size: 0.8rem;
+}
+.progress h2 {
+  font-size: 1.5rem;
+}
+.window-row > .error {
+  grid-column: 1 / -1;
 }
 progress {
   width: 100%;
@@ -659,6 +678,26 @@ details > .form-stack {
   }
   .dashboard {
     padding-top: 2rem;
+  }
+}
+/* Keep long identifiers, translated labels and native controls inside a
+   single column under zoom. Never hide overflow to conceal lost content. */
+legend,
+.panel,
+.form-stack,
+.dashboard-grid > *,
+.form-stack > *,
+label {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .window-row,
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

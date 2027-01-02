@@ -132,7 +132,16 @@ async function mutual(a: Authority, b: Authority, staff: Authority) {
 }
 async function axe(page: Page) {
   // Next can commit the route body before it swaps in the new document head.
-  await expect(page).toHaveTitle('Meetwell — room for a real connection');
+  const path = new URL(page.url()).pathname;
+  const title =
+    path === '/ops/venues'
+      ? 'Venue review'
+      : path === '/safety/help'
+        ? 'Get help'
+        : path.includes('/plans/')
+          ? 'Meeting plan'
+          : 'Conversation';
+  await expect(page).toHaveTitle(title + ' · Meetwell');
   expect(
     (
       await new AxeBuilder({ page })
@@ -304,6 +313,10 @@ test.describe('Connections and plans', () => {
     await expect(page.getByText('Synthetic question before travel', { exact: true })).toBeVisible({
       timeout: pilot.CHAT_POLL_MILLISECONDS * 2,
     });
+    await page.getByRole('button', { name: 'Hide messages' }).press('Enter');
+    await expect(page.getByText('Synthetic question before travel', { exact: true })).toBeHidden();
+    await page.getByRole('button', { name: 'Show messages' }).press('Enter');
+    await expect(page.getByText('Synthetic question before travel', { exact: true })).toBeVisible();
     await axe(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: testInfo.outputPath('mobile-conversation.png'), fullPage: true });
@@ -360,6 +373,9 @@ test.describe('Connections and plans', () => {
       ).status(),
     ).toBe(409);
     await page.reload();
+    await expect(page.getByText('This connection has ended.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'View profile' })).toHaveCount(0);
+    await expect(page.getByText(/This plan has changed or is unavailable/)).toHaveCount(0);
     await page.getByRole('link', { name: 'Something felt off', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Get help now', exact: true })).toBeVisible();
     const report = await post(page, 'safety/reports', {

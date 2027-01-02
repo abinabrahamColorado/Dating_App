@@ -33,7 +33,9 @@ export function Shell({ children, member = false }: { children: ReactNode; membe
           )}
         </nav>
       </header>
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <footer className="site-footer">
         <span className="wordmark">
           meetwell<span aria-hidden="true">✳</span>

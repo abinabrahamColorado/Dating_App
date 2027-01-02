@@ -7,7 +7,10 @@ export default defineConfig({
   // fullyParallel alone still runs different files concurrently.
   workers: 1,
   retries: 0,
-  use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure' },
+  // Spec P21. Failure recordings can retain sessions, message bodies and the
+  // accessibility tree. Keep only the runner's ID/status manifest in CI.
+  preserveOutput: 'never',
+  use: { baseURL: 'http://localhost:3100', trace: 'off', screenshot: 'off', video: 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'corepack pnpm exec tsx scripts/web.ts start --port 3100 --hostname 127.0.0.1',

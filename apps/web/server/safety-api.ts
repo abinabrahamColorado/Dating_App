@@ -5,6 +5,7 @@ import { blockMember, memberProfile, memberPhoto } from '@meetwell/db/member-acc
 import { accountConfig } from '@meetwell/config/accounts';
 import { safetyConfig } from '@meetwell/config/safety';
 import { store } from './runtime';
+import { chargeQuery } from './query-budget';
 import { safetyStore } from './safety-runtime';
 import { getPhoto } from './media';
 
@@ -55,6 +56,7 @@ export async function handleSafety(c: Context): Promise<unknown> {
     .join('/');
   const route = `${c.request.method} ${normalized}` as keyof typeof safetyRoutes;
   if (!Object.hasOwn(safetyRoutes, route)) throw new StoreError('NOT_FOUND');
+  if (p[0] === 'members') await chargeQuery(auth.memberId, 'explore', route, c.request);
   if (route === 'GET members/:id') return memberProfile(store(), auth, uuid.parse(p[1]));
   if (route === 'GET members/:id/photos/:photo')
     return memberPhoto(store(), auth, uuid.parse(p[1]), uuid.parse(p[3]), () =>

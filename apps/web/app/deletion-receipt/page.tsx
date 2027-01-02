@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Shell } from '../../components/shell';
 import { api, Notice, messageOf } from '../../components/client';
 type Receipt = {
@@ -9,6 +9,7 @@ type Receipt = {
   status: string;
 };
 export default function Page() {
+  const title = useRef<HTMLHeadingElement>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null),
     [error, setError] = useState('');
   async function refresh() {
@@ -20,12 +21,16 @@ export default function Page() {
     }
   }
   useEffect(() => {
+    // The previous page's delete button no longer exists after sign-out.
+    title.current?.focus();
     void refresh();
   }, []);
   return (
     <Shell>
       <section className="form-page form-stack">
-        <h1>Your deletion receipt</h1>
+        <h1 ref={title} tabIndex={-1}>
+          Your deletion receipt
+        </h1>
         <Notice error={error} />
         {receipt && (
           <>

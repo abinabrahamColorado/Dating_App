@@ -678,7 +678,7 @@ it('I-05 I-06 weekly delivery allowance survives passes and concierge edits use 
     batch = await db.generate(
       staff,
       randomUUID(),
-      { seed: 'weekly-cap', members: [a.memberId, b.memberId] },
+      { seed: randomUUID(), members: [a.memberId, b.memberId] },
       randomUUID(),
     );
   expect((await db.review(staff, batch.id, randomUUID())).pairs).toHaveLength(0);
